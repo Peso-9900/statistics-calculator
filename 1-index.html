@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistical Inference Calculator</title>
+<style>
+:root{
+  --navy:#0C3A5B; --blue:#1B75BB; --sky:#7FB3D5; --orange:#E8781F;
+  --amber:#F2A65A; --grey:#8A97A3; --ink:#1A2430; --page:#F4F7F9;
+  --card:#FFFFFF; --line:#DCE4EA;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  background:var(--page); color:var(--ink); font-size:14px; line-height:1.45;
+  -webkit-text-size-adjust:100%;
+}
+header{
+  background:var(--navy); color:#fff; padding:16px 22px;
+  display:flex; align-items:baseline; gap:18px; flex-wrap:wrap;
+}
+header h1{font-size:20px; margin:0; font-weight:600; letter-spacing:.2px}
+header .sub{font-size:12.5px; color:var(--sky); letter-spacing:.3px}
+header .spacer{flex:1}
+header .tools{display:flex; gap:8px; flex-wrap:wrap}
+.wrap{display:grid; grid-template-columns:352px minmax(0,1fr); gap:16px; padding:16px 18px 40px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 15px}
+.card + .card{margin-top:14px}
+.card h2{
+  font-size:12px; text-transform:uppercase; letter-spacing:1.1px;
+  color:var(--navy); margin:0 0 10px; font-weight:700;
+}
+label{font-size:12.5px; color:var(--grey)}
+textarea{
+  width:100%; min-height:150px; resize:vertical; font-family:ui-monospace,"Consolas","Menlo",monospace;
+  font-size:13px; line-height:1.6; color:var(--ink); padding:9px 10px;
+  border:1px solid var(--line); border-radius:6px; background:#FBFCFD;
+}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--sky); outline-offset:1px}
+input[type=text],input[type=number],select{
+  width:100%; padding:6px 8px; font-size:13px; color:var(--ink);
+  border:1px solid var(--line); border-radius:6px; background:#fff; font-family:inherit;
+}
+button{
+  font-family:inherit; font-size:13px; font-weight:600; cursor:pointer;
+  border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--navy);
+  padding:8px 12px; transition:background .12s,border-color .12s;
+}
+button:hover{background:#F0F5F9; border-color:var(--sky)}
+button.primary{background:var(--orange); border-color:var(--orange); color:#fff; width:100%; padding:11px; font-size:14px}
+button.primary:hover{background:#D26A16; border-color:#D26A16}
+button.ghost{background:transparent; border-color:rgba(255,255,255,.45); color:#fff}
+button.ghost:hover{background:rgba(255,255,255,.12)}
+.row{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:9px}
+.row.three{grid-template-columns:1fr 1fr 1fr}
+.fld{display:flex; flex-direction:column; gap:3px}
+.hint{font-size:11.5px; color:var(--grey); margin-top:2px}
+.badge{
+  font-size:11.5px; color:var(--grey); text-align:right; margin-top:4px;
+}
+.dataprint{display:none}
+.err{
+  margin-top:10px; padding:9px 11px; border-radius:6px; font-size:12.5px;
+  background:#FDF1E8; border:1px solid var(--amber); color:#8A3B08; display:none;
+}
+.err.on{display:block}
+table{width:100%; border-collapse:collapse; font-size:13px}
+th{
+  background:#EEF3F7; color:var(--navy); font-size:11.5px; text-transform:uppercase;
+  letter-spacing:.7px; padding:7px 9px; text-align:left; font-weight:700;
+  border-bottom:1px solid var(--line);
+}
+td{padding:7px 9px; border-bottom:1px solid #EDF1F4; vertical-align:top}
+td.num{font-family:ui-monospace,"Consolas","Menlo",monospace; text-align:right; white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.pill{display:inline-block; padding:2px 8px; border-radius:10px; font-size:11.5px; font-weight:700}
+.pill.rej{background:#FBEDE1; color:#B4550C}
+.pill.keep{background:#E8F1F8; color:#12557F}
+.chartbox{margin-top:12px}
+.chartbox h3{
+  font-size:11.5px; text-transform:uppercase; letter-spacing:.9px; color:var(--blue);
+  margin:0 0 6px; font-weight:700;
+}
+canvas{display:block; width:100%; height:auto}
+.note{font-size:12.5px; color:#3D4A57; margin-top:10px}
+.note b{color:var(--navy)}
+section.card > .lead{font-size:12.5px; color:var(--grey); margin:-4px 0 10px}
+.tw{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -2px}
+.tw table{min-width:100%}
+@media (max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr); padding:12px}
+  .tw table{font-size:12px}
+  header{padding:13px 15px}
+  header h1{font-size:17px}
+}
+@media print{
+  header .tools,button{display:none !important}
+  body{background:#fff; font-size:12px}
+  .wrap{display:block; padding:0}
+  .card{border:none; padding:4px 0 8px; break-inside:auto}
+  .chartbox,table,.note{break-inside:avoid}
+  header{background:#fff; color:var(--navy); border-bottom:2px solid var(--navy); padding:0 0 8px; margin-bottom:6px}
+  header .sub{color:var(--blue)}
+  textarea{min-height:76px; border:1px solid #ccc; background:#fff}
+  input[type=text],select{border:1px solid #ccc; background:#fff}
+  .badge{margin-top:2px}
+  .card + .card{margin-top:8px}
+  textarea{display:none}
+  .dataprint{display:block; font-family:ui-monospace,Consolas,monospace; font-size:11px;
+    line-height:1.5; white-space:pre-wrap; border:1px solid #ccc; border-radius:4px;
+    padding:7px 9px; color:var(--ink)}
+  h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Statistical Inference Calculator</h1>
+    <div class="sub">confidence intervals &middot; hypothesis tests &middot; mean, variance, proportion</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="tools">
+    <button class="ghost" id="btnRes">Save results (PNG)</button>
+    <button class="ghost" id="btnFig">Save figures (PNG)</button>
+    <button class="ghost" id="btnPrint">Print / PDF</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div>
+    <section class="card">
+      <h2>1 &middot; Data</h2>
+      <textarea id="data" spellcheck="false" placeholder="One value per line, or separated by commas"></textarea>
+      <div id="dataPrint" class="dataprint"></div>
+      <div class="badge" id="count">0 values</div>
+      <div class="row" style="margin-top:9px">
+        <button id="btnExample">Load example</button>
+        <button id="btnClear">Clear</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2 &middot; Settings</h2>
+      <div class="row">
+        <div class="fld"><label for="alpha">Significance level alpha</label>
+          <input type="text" id="alpha" value="0.05"></div>
+        <div class="fld"><label for="mu0">Hypothesised mean mu0</label>
+          <input type="text" id="mu0" value="30"></div>
+      </div>
+      <div class="row">
+        <div class="fld"><label for="sigma0">Hypothesised sd sigma0</label>
+          <input type="text" id="sigma0" value="8"></div>
+        <div class="fld"><label for="p0">Hypothesised proportion p0</label>
+          <input type="text" id="p0" value="0.5"></div>
+      </div>
+      <div class="row">
+        <div class="fld"><label for="ruleOp">Success rule</label>
+          <select id="ruleOp">
+            <option value="&lt;=">&lt;=</option>
+            <option value="&lt;">&lt;</option>
+            <option value="&gt;=">&gt;=</option>
+            <option value="&gt;">&gt;</option>
+          </select></div>
+        <div class="fld"><label for="ruleThr">Success cut-off</label>
+          <input type="text" id="ruleThr" value="30"></div>
+      </div>
+      <div class="row">
+        <div class="fld"><label for="meanAlt">H1 for the mean</label>
+          <select id="meanAlt">
+            <option value="greater">greater</option>
+            <option value="less">less</option>
+            <option value="two-sided">two-sided</option>
+          </select></div>
+        <div class="fld"><label for="varAlt">H1 for the variance</label>
+          <select id="varAlt">
+            <option value="two-sided">two-sided</option>
+            <option value="greater">greater</option>
+            <option value="less">less</option>
+          </select></div>
+      </div>
+      <div class="row">
+        <div class="fld"><label for="propAlt">H1 for the proportion</label>
+          <select id="propAlt">
+            <option value="less">less</option>
+            <option value="greater">greater</option>
+            <option value="two-sided">two-sided</option>
+          </select></div>
+        <div class="fld"><label>&nbsp;</label>
+          <div class="hint">H1 = the alternative hypothesis</div></div>
+      </div>
+      <div style="margin-top:6px">
+        <button class="primary" id="btnGo">Compute results</button>
+      </div>
+      <div class="err" id="err"></div>
+    </section>
+  </div>
+
+  <div>
+    <section class="card">
+      <h2>Descriptive statistics</h2>
+      <div class="lead">Sample of <span id="nLead">0</span> observations.</div>
+      <div class="tw"><table><tbody id="sumBody"></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <h2>Confidence intervals</h2>
+      <div class="tw"><table id="ciTable">
+        <thead><tr><th>Parameter</th><th class="num">Lower</th><th class="num">Estimate</th><th class="num">Upper</th><th class="num">Width</th></tr></thead>
+        <tbody id="ciBody"></tbody>
+      </table></div>
+      <div class="chartbox"><h3 id="ci0h">Mean</h3><canvas id="ci0" width="900" height="170"></canvas></div>
+      <div class="chartbox"><h3 id="ci1h">Variance</h3><canvas id="ci1" width="900" height="170"></canvas></div>
+      <div class="chartbox"><h3 id="ci2h">Proportion</h3><canvas id="ci2" width="900" height="170"></canvas></div>
+    </section>
+
+    <section class="card">
+      <h2>Hypothesis tests</h2>
+      <div class="tw"><table>
+        <thead><tr><th>Test</th><th>H0</th><th>H1</th><th class="num">Statistic</th><th class="num">df</th><th class="num">Critical</th><th class="num">p-value</th><th>Decision</th></tr></thead>
+        <tbody id="testBody"></tbody>
+      </table></div>
+      <div class="chartbox"><h3 id="d0h">t distribution</h3><canvas id="d0" width="900" height="200"></canvas></div>
+      <div class="chartbox"><h3 id="d1h">chi-square distribution</h3><canvas id="d1" width="900" height="200"></canvas></div>
+      <div class="chartbox"><h3 id="d2h">standard normal</h3><canvas id="d2" width="900" height="200"></canvas></div>
+      <div class="note" id="concl"></div>
+    </section>
+  </div>
+</div>
+<script>
+"use strict";
+/* ------------------------------------------------------------------
+   Distributions: incomplete gamma / beta (series + continued fraction,
+   Numerical-Recipes forms), accurate to about 1e-14 over the ranges used.
+   ------------------------------------------------------------------ */
+const EPS = 1e-15, FPMIN = 1e-300;
+
+function gammaln(x) {
+  const cof = [76.18009172947146, -86.50532032941677, 24.01409824083091,
+               -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+  let y = x, tmp = x + 5.5;
+  tmp -= (x + 0.5) * Math.log(tmp);
+  let ser = 1.000000000190015;
+  for (let i = 0; i < cof.length; i++) { y += 1.0; ser += cof[i] / y; }
+  return -tmp + Math.log(2.5066282746310005 * ser / x);
+}
+
+function gser(a, x) {
+  if (x <= 0.0) return 0.0;
+  let ap = a, s = 1.0 / a, d = s;
+  for (let i = 0; i < 1000; i++) {
+    ap += 1.0; d *= x / ap; s += d;
+    if (Math.abs(d) < Math.abs(s) * EPS) break;
+  }
+  return s * Math.exp(-x + a * Math.log(x) - gammaln(a));
+}
+
+function gcf(a, x) {
+  let b = x + 1.0 - a, c = 1.0 / FPMIN, d = 1.0 / b, h = d;
+  for (let i = 1; i < 1000; i++) {
+    const an = -i * (i - a);
+    b += 2.0;
+    d = an * d + b; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = b + an / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1.0 / d;
+    const de = d * c;
+    h *= de;
+    if (Math.abs(de - 1.0) < EPS) break;
+  }
+  return Math.exp(-x + a * Math.log(x) - gammaln(a)) * h;
+}
+
+function gammp(a, x) {
+  if (x < 0.0 || a <= 0.0) throw new Error("bad arguments to gammp");
+  return x < a + 1.0 ? gser(a, x) : 1.0 - gcf(a, x);
+}
+function gammq(a, x) {
+  if (x < 0.0 || a <= 0.0) throw new Error("bad arguments to gammq");
+  return x < a + 1.0 ? 1.0 - gser(a, x) : gcf(a, x);
+}
+
+function betacf(a, b, x) {
+  const qab = a + b, qap = a + 1.0, qam = a - 1.0;
+  let c = 1.0, d = 1.0 - qab * x / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN;
+  d = 1.0 / d;
+  let h = d;
+  for (let m = 1; m < 400; m++) {
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1.0 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1.0 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1.0 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1.0 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1.0 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1.0 / d;
+    const de = d * c;
+    h *= de;
+    if (Math.abs(de - 1.0) < EPS) break;
+  }
+  return h;
+}
+
+function betai(a, b, x) {
+  if (x <= 0.0) return 0.0;
+  if (x >= 1.0) return 1.0;
+  const bt = Math.exp(gammaln(a + b) - gammaln(a) - gammaln(b)
+                      + a * Math.log(x) + b * Math.log(1.0 - x));
+  if (x < (a + 1.0) / (a + b + 2.0)) return bt * betacf(a, b, x) / a;
+  return 1.0 - bt * betacf(b, a, 1.0 - x) / b;
+}
+
+/* normal: erf comes from the incomplete gamma, erf(z) = P(1/2, z^2) */
+function normCdf(z) {
+  if (z === 0) return 0.5;
+  const q = gammp(0.5, z * z / 2.0);
+  return z > 0 ? 0.5 * (1.0 + q) : 0.5 * (1.0 - q);
+}
+function normSf(z) { return normCdf(-z); }
+function normPdf(z) { return Math.exp(-z * z / 2.0) / Math.sqrt(2 * Math.PI); }
+
+function tCdf(t, df) {
+  const x = df / (df + t * t);
+  const p = 0.5 * betai(df / 2.0, 0.5, x);
+  return t <= 0 ? p : 1.0 - p;
+}
+function tSf(t, df) { return tCdf(-t, df); }
+function tPdf(t, df) {
+  return Math.exp(gammaln((df + 1) / 2) - gammaln(df / 2) - 0.5 * Math.log(df * Math.PI))
+         * Math.pow(1 + t * t / df, -(df + 1) / 2);
+}
+
+function chi2Cdf(x, df) { return x <= 0 ? 0.0 : gammp(df / 2.0, x / 2.0); }
+function chi2Sf(x, df) { return x <= 0 ? 1.0 : gammq(df / 2.0, x / 2.0); }
+function chi2Pdf(x, df) {
+  if (x <= 0) return 0;
+  return Math.exp((df / 2 - 1) * Math.log(x) - x / 2 - gammaln(df / 2) - (df / 2) * Math.log(2));
+}
+
+/* bisection inverse of a monotone CDF */
+function invert(cdf, p, lo, hi) {
+  for (let i = 0; i < 220; i++) {
+    const mid = 0.5 * (lo + hi);
+    if (cdf(mid) < p) lo = mid; else hi = mid;
+  }
+  return 0.5 * (lo + hi);
+}
+function normPpf(p) {
+  if (p <= 0) return -Infinity;
+  if (p >= 1) return Infinity;
+  return invert(normCdf, p, -40, 40);
+}
+function tPpf(p, df) { return invert(t => tCdf(t, df), p, -1e3, 1e3); }
+function chi2Ppf(p, df) {
+  let hi = 1.0;
+  while (chi2Cdf(hi, df) < p && hi < 1e7) hi *= 2;
+  return invert(x => chi2Cdf(x, df), p, 0, hi);
+}
+
+/* ------------------------------------------------------------------ input */
+function parseNumbers(text) {
+  const raw = text.replace(/[,;\t]/g, " ").split(/\s+/).filter(s => s.length);
+  const vals = [], bad = [];
+  for (const tok of raw) {
+    const v = Number(tok);
+    if (tok !== "" && Number.isFinite(v)) vals.push(v); else bad.push(tok);
+  }
+  return { vals, bad };
+}
+function numOr(id, name, dflt) {
+  const el = document.getElementById(id);
+  const t = (el.value || "").trim();
+  if (t === "") {
+    if (dflt === undefined) throw new Error(name + " is empty. Type a number.");
+    return dflt;
+  }
+  const v = Number(t);
+  if (!Number.isFinite(v)) throw new Error(name + ' must be a number, but "' + t + '" is not.');
+  return v;
+}
+function fmt(v, d) { d = (d === undefined ? 3 : d); return v.toFixed(d); }
+function pfmt(p) { return p < 0.0001 ? "< 0.0001" : p.toFixed(4); }
+function pnum(p) { return p < 0.0001 ? "p < 0.0001" : "p = " + p.toFixed(4); }
+function pfull(p) { return p < 0.0001 ? p.toExponential(3) : p.toPrecision(4); }
+
+function tailP(stat, cdf, sf, alt) {
+  if (alt === "greater") return sf(stat);
+  if (alt === "less") return cdf(stat);
+  return Math.min(1.0, 2.0 * Math.min(cdf(stat), sf(stat)));
+}
+
+/* --------------------------------------------------------------- analysis */
+function analyse(vals, cfg) {
+  const n = vals.length;
+  if (n < 3) throw new Error("At least 3 observations are needed.");
+  const alpha = cfg.alpha;
+  if (!(alpha > 0 && alpha < 1)) throw new Error("The significance level alpha must be between 0 and 1.");
+
+  let sum = 0;
+  for (const v of vals) sum += v;
+  const mean = sum / n;
+  let ss = 0;
+  for (const v of vals) ss += (v - mean) * (v - mean);
+  const variance = ss / (n - 1);
+  const sd = Math.sqrt(variance);
+  const se = Math.sqrt(variance / n);
+  const df = n - 1;
+
+  /* confidence intervals */
+  const tcrit = tPpf(1 - alpha / 2, df);
+  const moe = tcrit * se;
+  const ciMean = [mean - moe, mean + moe];
+
+  const chiLoQ = chi2Ppf(alpha / 2, df);
+  const chiHiQ = chi2Ppf(1 - alpha / 2, df);
+  const ciVar = [(n - 1) * variance / chiHiQ, (n - 1) * variance / chiLoQ];
+
+  const ops = {
+    "<=": v => v <= cfg.ruleThr, "<": v => v < cfg.ruleThr,
+    ">=": v => v >= cfg.ruleThr, ">": v => v > cfg.ruleThr
+  };
+  let k = 0;
+  for (const v of vals) if (ops[cfg.ruleOp](v)) k++;
+  const ph = k / n;
+  const seP = Math.sqrt(ph * (1 - ph) / n);
+  const zc = normPpf(1 - alpha / 2);
+  const ciProp = [ph - zc * seP, ph + zc * seP];
+  const wDen = 1 + zc * zc / n;
+  const wCen = (ph + zc * zc / (2 * n)) / wDen;
+  const wHalf = zc * Math.sqrt(ph * (1 - ph) / n + zc * zc / (4 * n * n)) / wDen;
+  const wilson = [wCen - wHalf, wCen + wHalf];
+
+  /* tests */
+  const tStat = (mean - cfg.mu0) / se;
+  const tP = tailP(tStat, v => tCdf(v, df), v => tSf(v, df), cfg.meanAlt);
+  const tCrit = cfg.meanAlt === "two-sided" ? tPpf(1 - alpha / 2, df) : tPpf(1 - alpha, df);
+  const tReject = cfg.meanAlt === "two-sided" ? Math.abs(tStat) > tCrit : tStat > tCrit;
+
+  const chiStat = (n - 1) * variance / (cfg.sigma0 * cfg.sigma0);
+  const chiP = tailP(chiStat, v => chi2Cdf(v, df), v => chi2Sf(v, df), cfg.varAlt);
+  let chiCrit, chiReject;
+  if (cfg.varAlt === "two-sided") {
+    chiCrit = [chi2Ppf(alpha / 2, df), chi2Ppf(1 - alpha / 2, df)];
+    chiReject = chiStat < chiCrit[0] || chiStat > chiCrit[1];
+  } else if (cfg.varAlt === "greater") {
+    chiCrit = chi2Ppf(1 - alpha, df); chiReject = chiStat > chiCrit;
+  } else {
+    chiCrit = chi2Ppf(alpha, df); chiReject = chiStat < chiCrit;
+  }
+
+  const zStat = (ph - cfg.p0) / Math.sqrt(cfg.p0 * (1 - cfg.p0) / n);
+  const zP = tailP(zStat, normCdf, normSf, cfg.propAlt);
+  const zCrit = cfg.propAlt === "two-sided" ? normPpf(1 - alpha / 2)
+              : cfg.propAlt === "greater" ? normPpf(1 - alpha) : normPpf(alpha);
+  const zReject = cfg.propAlt === "two-sided" ? Math.abs(zStat) > zCrit
+                : cfg.propAlt === "greater" ? zStat > zCrit : zStat < zCrit;
+
+  return {
+    n, mean, variance, sd, se, df, sum: ss,
+    min: Math.min.apply(null, vals), max: Math.max.apply(null, vals),
+    ciMean, tcrit, moe, ciVar, chiLoQ, chiHiQ,
+    k, ph, seP, zc, ciProp, wilson,
+    tStat, tP, tCrit, tReject,
+    chiStat, chiP, chiCrit, chiReject,
+    zStat, zP, zCrit, zReject,
+    cfg
+  };
+}
+
+/* ------------------------------------------------------------- rendering */
+const NAVY = "#0C3A5B", BLUE = "#1B75BB", ORANGE = "#E8781F",
+      AMBER = "#F2A65A", GREY = "#8A97A3", LINE = "#DCE4EA", INK = "#1A2430";
+
+function el(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+function renderSummary(r) {
+  const cfg = r.cfg;
+  const rows = [
+    ["Sample size n", esc(r.n)],
+    ["Mean x&#772;", fmt(r.mean)],
+    ["Standard deviation s", fmt(r.sd)],
+    ["Variance s&#178;", fmt(r.variance)],
+    ["Standard error s/&#8730;n", fmt(r.se)],
+    ["Minimum / maximum", fmt(r.min, 1) + " / " + fmt(r.max, 1)],
+    ["Successes (" + esc(cfg.ruleOp) + " " + esc(cfg.ruleThr) + ")", esc(r.k)],
+    ["Proportion p&#770;", fmt(r.ph)],
+    ["Degrees of freedom", esc(r.df)]
+  ];
+  el("sumBody").innerHTML = rows.map(function (row) {
+    return "<tr><td>" + row[0] + '</td><td class="num">' + row[1] + "</td></tr>";
+  }).join("");
+  el("nLead").textContent = r.n;
+}
+
+function renderCI(r) {
+  const rows = [
+    ["Mean &#956;", r.ciMean],
+    ["Variance &#963;&#178;", r.ciVar],
+    ["Proportion p", r.ciProp]
+  ];
+  el("ciBody").innerHTML = rows.map(function (row) {
+    const lo = row[1][0], hi = row[1][1];
+    return "<tr><td>" + row[0] + '</td><td class="num">' + fmt(lo) +
+           '</td><td class="num">' + fmt((lo + hi) / 2) +
+           '</td><td class="num">' + fmt(hi) +
+           '</td><td class="num">' + fmt(hi - lo) + "</td></tr>";
+  }).join("");
+}
+
+function renderTests(r) {
+  const cfg = r.cfg;
+  const mu0 = fmt(cfg.mu0, 1), p0 = fmt(cfg.p0, 3);
+  const s02 = fmt(cfg.sigma0 * cfg.sigma0, 2);
+  const sym = { greater: "&gt;", less: "&lt;", "two-sided": "&#8800;" };
+  const pct = fmt(cfg.alpha, 3);
+
+  const tCritTxt = cfg.meanAlt === "two-sided"
+    ? "&#177;" + fmt(r.tCrit, 3) : fmt(r.tCrit, 3);
+  const chiCritTxt = cfg.varAlt === "two-sided"
+    ? fmt(r.chiCrit[0], 3) + " / " + fmt(r.chiCrit[1], 3) : fmt(r.chiCrit, 3);
+
+  const rows = [
+    ["Mean", "&#956; = " + mu0, "&#956; " + sym[cfg.meanAlt] + " " + mu0,
+     "t = " + fmt(r.tStat, 3), String(r.df), tCritTxt, pfmt(r.tP), r.tReject],
+    ["Variance", "&#963;&#178; = " + s02, "&#963;&#178; " + sym[cfg.varAlt] + " " + s02,
+     "&#967;&#178; = " + fmt(r.chiStat, 3), String(r.df), chiCritTxt, pfmt(r.chiP), r.chiReject],
+    ["Proportion", "p = " + p0, "p " + sym[cfg.propAlt] + " " + p0,
+     "z = " + fmt(r.zStat, 3), "&#8211;", fmt(r.zCrit, 3), pfmt(r.zP), r.zReject]
+  ];
+  el("testBody").innerHTML = rows.map(function (row) {
+    const pill = row[7]
+      ? '<span class="pill rej">Reject H0</span>'
+      : '<span class="pill keep">Fail to reject H0</span>';
+    return "<tr><td>" + row[0] + "</td><td>" + row[1] + "</td><td>" + row[2] +
+           '</td><td class="num">' + row[3] + '</td><td class="num">' + row[4] +
+           '</td><td class="num">' + row[5] + '</td><td class="num">' + row[6] +
+           "</td><td>" + pill + "</td></tr>";
+  }).join("");
+
+  const s1 = r.tReject
+    ? "At alpha = " + pct + " the mean test rejects H0 (" + pnum(r.tP) + "): the sample gives evidence that the population mean is not " + mu0 + "."
+    : "At alpha = " + pct + " the mean test does not reject H0 (" + pnum(r.tP) + "): the sample gives no evidence that the population mean is not " + mu0 + ".";
+  const s2 = r.chiReject
+    ? "The variance test rejects H0 (" + pnum(r.chiP) + "): the sample gives evidence that the population variance is not " + s02 + "."
+    : "The variance test does not reject H0 (" + pnum(r.chiP) + "): the sample gives no evidence that the population variance is not " + s02 + ".";
+  const s3 = r.zReject
+    ? "The proportion test rejects H0 (" + pnum(r.zP) + "): the sample gives evidence that the population proportion is not " + p0 + "."
+    : "The proportion test does not reject H0 (" + pnum(r.zP) + "): the sample gives no evidence that the population proportion is not " + p0 + ".";
+  el("concl").innerHTML = s1 + " " + s2 + " " + s3;
+}
+
+/* ---------------------------------------------------------------- charts */
+function fitCanvas(cv, W, H) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  return ctx;
+}
+function geom(id, hDesk, hMob) {
+  const cv = el(id);
+  const w = Math.max(320, Math.round(cv.getBoundingClientRect().width || 900));
+  return { cv: cv, w: w, h: w < 620 ? hMob : hDesk };
+}
+function niceStep(x) {
+  const p = Math.pow(10, Math.floor(Math.log10(x)));
+  const f = x / p;
+  const m = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
+  return m * p;
+}
+function tickDec(step) {
+  if (step >= 10) return 0;
+  if (step >= 1) return 0;
+  if (step >= 0.1) return 1;
+  if (step >= 0.01) return 2;
+  return 3;
+}
+function ticksFor(a, b, n) {
+  const step = niceStep((b - a) / n);
+  const d = tickDec(step);
+  const out = [];
+  for (let v = Math.ceil(a / step) * step; v <= b + step * 1e-9; v += step) {
+    out.push({ v: v, t: v.toFixed(d) });
+  }
+  return out;
+}
+
+function drawCI(ctx, W, H, s) {
+  const L = 26, R = 26, axisY = H - 26, barY = H * 0.50, labY = barY + 26;
+  const lo = Math.min(s.lo, s.hi), hi = Math.max(s.lo, s.hi);
+  let a = lo, b = hi;
+  if (isFinite(s.ref)) { a = Math.min(a, s.ref); b = Math.max(b, s.ref); }
+  let pad = (b - a) * 0.16;
+  if (!(pad > 0)) pad = Math.abs(b || 1) * 0.1 || 1;
+  a -= pad; b += pad;
+  const X = v => L + (v - a) / (b - a) * (W - L - R);
+
+  ctx.strokeStyle = "#B9C6D0"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(L - 8, axisY); ctx.lineTo(W - R + 8, axisY); ctx.stroke();
+
+  ctx.font = "11px 'Segoe UI', Arial, sans-serif";
+  ctx.fillStyle = GREY; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (const t of ticksFor(a, b, 6)) {
+    const x = X(t.v);
+    if (x < L - 4 || x > W - R + 4) continue;
+    ctx.beginPath(); ctx.moveTo(x, axisY); ctx.lineTo(x, axisY + 4); ctx.stroke();
+    ctx.fillText(t.t, x, axisY + 7);
+  }
+
+  if (isFinite(s.ref)) {
+    const xr = X(s.ref);
+    ctx.save();
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = ORANGE; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(xr, 14); ctx.lineTo(xr, axisY); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = ORANGE; ctx.textAlign = xr > W * 0.7 ? "right" : "left";
+    ctx.textBaseline = "top"; ctx.font = "11px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(s.refLabel, xr + (xr > W * 0.7 ? -6 : 6), 15);
+  }
+
+  const x1 = X(lo), x2 = X(hi);
+  ctx.strokeStyle = BLUE; ctx.lineWidth = 10; ctx.lineCap = "butt";
+  ctx.beginPath(); ctx.moveTo(x1, barY); ctx.lineTo(x2, barY); ctx.stroke();
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x1, barY - 9); ctx.lineTo(x1, barY + 9);
+  ctx.moveTo(x2, barY - 9); ctx.lineTo(x2, barY + 9);
+  ctx.stroke();
+
+  const xe = X(s.est);
+  ctx.beginPath(); ctx.arc(xe, barY, 6, 0, 2 * Math.PI);
+  ctx.fillStyle = "#fff"; ctx.fill();
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 2; ctx.stroke();
+
+  ctx.fillStyle = NAVY; ctx.font = "bold 12.5px 'Segoe UI', Arial, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+  ctx.fillText(fmt(s.est), xe, barY - 14);
+
+  ctx.fillStyle = "#43525F"; ctx.font = "11px 'Segoe UI', Arial, sans-serif";
+  ctx.textBaseline = "top";
+  const lowTxt = "lower " + fmt(lo), upTxt = "upper " + fmt(hi);
+  const wl = ctx.measureText(lowTxt).width, wu = ctx.measureText(upTxt).width;
+  ctx.textAlign = "left";
+  ctx.fillText(lowTxt, Math.max(L - 8, Math.min(x1, W - R - wl)), labY);
+  ctx.textAlign = "right";
+  ctx.fillText(upTxt, Math.min(W - R + 8, Math.max(x2, L + wu)), labY);
+}
+
+function drawDist(ctx, W, H, s) {
+  const L = 34, R = 16, TOP = 30, BOT = 26;
+  const crits = s.crits.slice();
+  let a, b;
+  if (s.kind === "chi2") {
+    a = 0;
+    b = Math.max(chi2Ppf(0.9995, s.df), s.stat * 1.15, Math.max.apply(null, crits) * 1.12);
+  } else {
+    a = Math.min(-4.2, s.stat - 0.5, Math.min.apply(null, crits) - 0.5);
+    b = Math.max(4.2, s.stat + 0.5, Math.max.apply(null, crits) + 0.5);
+  }
+  const pdf = s.kind === "t" ? (x => tPdf(x, s.df))
+            : s.kind === "chi2" ? (x => chi2Pdf(x, s.df))
+            : (x => normPdf(x));
+  const N = 280, xs = [], ys = [];
+  let ymax = 0;
+  for (let i = 0; i <= N; i++) {
+    const x = a + (b - a) * i / N;
+    const y = pdf(x);
+    xs.push(x); ys.push(y);
+    if (y > ymax) ymax = y;
+  }
+  const bottom = H - BOT, top = TOP;
+  const plotH = (bottom - top) * 0.78;
+  const X = v => L + (v - a) / (b - a) * (W - L - R);
+  const Y = v => bottom - (v / ymax) * plotH;
+
+  /* rejection region */
+  ctx.fillStyle = "rgba(242,166,90,0.55)";
+  for (let i = 0; i < N; i++) {
+    const x = (xs[i] + xs[i + 1]) / 2;
+    let inRej = false;
+    if (s.alt === "two-sided") {
+      if (s.kind === "chi2") inRej = x <= crits[0] || x >= crits[1];
+      else inRej = x <= -crits[0] || x >= crits[0];
+    } else if (s.alt === "greater") inRej = x >= crits[0];
+    else inRej = x <= crits[0];
+    if (inRej) {
+      ctx.fillRect(X(xs[i]), Y(ys[i]), Math.max(1, X(xs[i + 1]) - X(xs[i])), bottom - Y(ys[i]));
+    }
+  }
+
+  /* axes */
+  ctx.strokeStyle = "#B9C6D0"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(L - 6, bottom); ctx.lineTo(W - R + 6, bottom); ctx.stroke();
+  ctx.font = "11px 'Segoe UI', Arial, sans-serif";
+  ctx.fillStyle = GREY; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (const t of ticksFor(a, b, 6)) {
+    const x = X(t.v);
+    if (x < L - 4 || x > W - R + 4) continue;
+    ctx.beginPath(); ctx.moveTo(x, bottom); ctx.lineTo(x, bottom + 4); ctx.stroke();
+    ctx.fillText(t.t, x, bottom + 7);
+  }
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  const yl = ticksFor(0, ymax, 4);
+  for (const t of yl) {
+    if (t.v <= 0) continue;
+    ctx.fillStyle = GREY;
+    ctx.fillText(t.t, 2, Y(t.v));
+    ctx.strokeStyle = "#EDF1F4";
+    ctx.beginPath(); ctx.moveTo(L, Y(t.v)); ctx.lineTo(W - R, Y(t.v)); ctx.stroke();
+  }
+
+  /* curve */
+  ctx.beginPath();
+  ctx.moveTo(X(xs[0]), bottom);
+  for (let i = 0; i <= N; i++) ctx.lineTo(X(xs[i]), Y(ys[i]));
+  ctx.lineTo(X(xs[N]), bottom);
+  ctx.strokeStyle = NAVY; ctx.lineWidth = 1.7; ctx.stroke();
+
+  /* critical lines */
+  ctx.save();
+  ctx.setLineDash([5, 4]); ctx.strokeStyle = ORANGE; ctx.lineWidth = 1.4;
+  for (const c of crits) {
+    ctx.beginPath(); ctx.moveTo(X(c), bottom); ctx.lineTo(X(c), top - 2); ctx.stroke();
+  }
+  ctx.restore();
+
+  /* observed */
+  ctx.strokeStyle = BLUE; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(X(s.stat), bottom); ctx.lineTo(X(s.stat), top + 4); ctx.stroke();
+
+  /* labels */
+  ctx.font = "11px 'Segoe UI', Arial, sans-serif";
+  ctx.textBaseline = "middle";
+  const mid = (a + b) / 2;
+  const c0 = crits[0];
+  ctx.fillStyle = ORANGE;
+  ctx.textAlign = c0 > mid ? "right" : "left";
+  ctx.fillText(s.critLabel, X(c0) + (c0 > mid ? -6 : 6), top + 2);
+  ctx.fillStyle = BLUE;
+  ctx.font = "bold 11px 'Segoe UI', Arial, sans-serif";
+  const near = Math.abs(X(s.stat) - X(c0)) < 96;
+  ctx.textAlign = s.stat > c0 ? "right" : "left";
+  ctx.fillText("observed", X(s.stat) + (s.stat > c0 ? -6 : 6), top + (near ? 34 : 18));
+}
+
+/* ------------------------------------------------------------------- app */
+const EXAMPLE = "34.5 28.2 41.0 36.7 30.4 25.8 44.1 32.9 38.5 29.6 " +
+                "47.2 33.8 27.1 39.9 35.2 31.7 42.6 26.4 37.3 30.9 " +
+                "45.5 34.1 28.9 40.3 32.2 36.0 24.7 43.4 31.1 38.8 " +
+                "29.3 46.1 33.0 27.6 41.7 35.6 30.1 39.4 25.2 44.8";
+
+let last = null;
+
+function readConfig() {
+  return {
+    alpha: numOr("alpha", "The significance level alpha"),
+    mu0: numOr("mu0", "The hypothesised mean mu0"),
+    sigma0: numOr("sigma0", "The hypothesised standard deviation sigma0"),
+    p0: numOr("p0", "The hypothesised proportion p0"),
+    ruleOp: el("ruleOp").value,
+    ruleThr: numOr("ruleThr", "The success cut-off"),
+    meanAlt: el("meanAlt").value,
+    varAlt: el("varAlt").value,
+    propAlt: el("propAlt").value
+  };
+}
+
+function showError(msg) {
+  const box = el("err");
+  if (!msg) { box.className = "err"; box.textContent = ""; return; }
+  box.className = "err on";
+  box.textContent = msg;
+}
+
+function run(quiet) {
+  let vals, bad, cfg;
+  try {
+    const parsed = parseNumbers(el("data").value);
+    vals = parsed.vals; bad = parsed.bad;
+    el("count").textContent = vals.length + (vals.length === 1 ? " value" : " values");
+    if (bad.length) {
+      throw new Error("These entries are not numbers: " + bad.slice(0, 6).join(", ") +
+        (bad.length > 6 ? " ..." : "") + ". Use digits, a decimal point and a minus sign only.");
+    }
+    if (vals.length === 0) throw new Error("The data box is empty. Paste your observations, one value per line or separated by commas.");
+    if (vals.length < 3) throw new Error("Only " + vals.length + " value(s) read. At least 3 observations are needed.");
+    cfg = readConfig();
+    const r = analyse(vals, cfg);
+    last = r;
+    showError("");
+    renderSummary(r);
+    renderCI(r);
+    renderTests(r);
+    drawAll(r);
+  } catch (e) {
+    if (!quiet || (el("data").value || "").trim().length) showError(e.message);
+  }
+}
+
+function drawAll(r) {
+  const cfg = r.cfg;
+  const s02 = cfg.sigma0 * cfg.sigma0;
+  const ci = [
+    { lo: r.ciMean[0], est: r.mean, hi: r.ciMean[1], ref: cfg.mu0,
+      refLabel: "mu0 = " + fmt(cfg.mu0, 1) },
+    { lo: r.ciVar[0], est: r.variance, hi: r.ciVar[1], ref: s02,
+      refLabel: "sigma0^2 = " + fmt(s02, 2) },
+    { lo: r.ciProp[0], est: r.ph, hi: r.ciProp[1], ref: cfg.p0,
+      refLabel: "p0 = " + fmt(cfg.p0, 3) }
+  ];
+  const names = ["Mean", "Variance", "Proportion"];
+  for (let i = 0; i < 3; i++) {
+    el("ci" + i + "h").textContent = names[i] + " (" + Math.round((1 - cfg.alpha) * 100) + "% CI)";
+    const g = geom("ci" + i, 170, 215);
+    drawCI(fitCanvas(g.cv, g.w, g.h), g.w, g.h, ci[i]);
+  }
+
+  const twoTail = cfg.meanAlt === "two-sided";
+  const d0 = {
+    kind: "t", df: r.df, alt: cfg.meanAlt, crits: [r.tCrit], stat: r.tStat,
+    critLabel: "critical t = " + (twoTail ? "\u00b1" : "") + fmt(r.tCrit, 3)
+  };
+  const d1 = {
+    kind: "chi2", df: r.df, alt: cfg.varAlt,
+    crits: cfg.varAlt === "two-sided" ? r.chiCrit.slice() : [r.chiCrit],
+    stat: r.chiStat,
+    critLabel: "critical chi2 = " + (cfg.varAlt === "two-sided"
+      ? fmt(r.chiCrit[0], 3) + " / " + fmt(r.chiCrit[1], 3) : fmt(r.chiCrit, 3))
+  };
+  const d2 = {
+    kind: "z", df: r.df, alt: cfg.propAlt, crits: [r.zCrit], stat: r.zStat,
+    critLabel: "critical z = " + (cfg.propAlt === "two-sided" ? "\u00b1" : "") + fmt(r.zCrit, 3)
+  };
+  el("d0h").textContent = "t distribution (df = " + r.df + ") - rejection region shaded";
+  el("d1h").textContent = "chi-square distribution (df = " + r.df + ") - rejection region shaded";
+  el("d2h").textContent = "standard normal - rejection region shaded";
+  const g0 = geom("d0", 200, 250), g1 = geom("d1", 200, 250), g2 = geom("d2", 200, 250);
+  drawDist(fitCanvas(g0.cv, g0.w, g0.h), g0.w, g0.h, d0);
+  drawDist(fitCanvas(g1.cv, g1.w, g1.h), g1.w, g1.h, d1);
+  drawDist(fitCanvas(g2.cv, g2.w, g2.h), g2.w, g2.h, d2);
+  window.__charts = [["ci", ci[0]], ["ci", ci[1]], ["ci", ci[2]], ["d", d0], ["d", d1], ["d", d2]];
+}
+
+/* --------------------------------------------------------------- exports */
+function offscreen(W, H) {
+  const dpr = 2;
+  const cv = document.createElement("canvas");
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, W, H);
+  return { cv: cv, ctx: ctx };
+}
+
+function downloadPNG(cv, name) {
+  cv.toBlob(function (blob) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }, "image/png");
+}
+
+function resultLines(r) {
+  const cfg = r.cfg, s02 = cfg.sigma0 * cfg.sigma0;
+  const sym = { greater: ">", less: "<", "two-sided": "!=" };
+  const L = [];
+  L.push("Statistical Inference Calculator - results");
+  L.push("");
+  L.push("Sample        n = " + r.n + "     min = " + fmt(r.min, 1) + "     max = " + fmt(r.max, 1));
+  L.push("Mean          x-bar = " + fmt(r.mean) + "     s = " + fmt(r.sd) +
+         "     s^2 = " + fmt(r.variance) + "     se = " + fmt(r.se));
+  L.push("Settings      alpha = " + fmt(cfg.alpha, 3) + "   mu0 = " + fmt(cfg.mu0, 1) +
+         "   sigma0 = " + fmt(cfg.sigma0, 1) + "   p0 = " + fmt(cfg.p0, 3));
+  L.push("Proportion    successes (" + cfg.ruleOp + " " + cfg.ruleThr + ") = " + r.k +
+         "     p-hat = " + fmt(r.ph));
+  L.push("");
+  L.push("CONFIDENCE INTERVALS (" + Math.round((1 - cfg.alpha) * 100) + "%)");
+  L.push("  Mean          [ " + fmt(r.ciMean[0]) + " , " + fmt(r.ciMean[1]) + " ]" +
+         "     t critical = " + fmt(r.tcrit, 4) + "     margin = " + fmt(r.moe));
+  L.push("  Variance      [ " + fmt(r.ciVar[0]) + " , " + fmt(r.ciVar[1]) + " ]" +
+         "     chi2 = " + fmt(r.chiLoQ, 3) + " / " + fmt(r.chiHiQ, 3));
+  L.push("  Proportion    [ " + fmt(r.ciProp[0]) + " , " + fmt(r.ciProp[1]) + " ]" +
+         "     Wilson [ " + fmt(r.wilson[0]) + " , " + fmt(r.wilson[1]) + " ]");
+  L.push("");
+  L.push("HYPOTHESIS TESTS");
+  L.push("  Mean          H0: mu = " + fmt(cfg.mu0, 1) + "   H1: mu " + sym[cfg.meanAlt] + " " + fmt(cfg.mu0, 1));
+  L.push("                t = " + fmt(r.tStat, 4) + "   df = " + r.df +
+         "   critical = " + fmt(r.tCrit, 4) + "   p = " + pfull(r.tP) +
+         "   -> " + (r.tReject ? "REJECT H0" : "FAIL TO REJECT H0"));
+  L.push("  Variance      H0: sigma^2 = " + fmt(s02, 2) + "   H1: sigma^2 " + sym[cfg.varAlt] + " " + fmt(s02, 2));
+  L.push("                chi2 = " + fmt(r.chiStat, 4) + "   df = " + r.df +
+         "   critical = " + (cfg.varAlt === "two-sided"
+            ? fmt(r.chiCrit[0], 3) + " / " + fmt(r.chiCrit[1], 3) : fmt(r.chiCrit, 3)) +
+         "   p = " + pfull(r.chiP) +
+         "   -> " + (r.chiReject ? "REJECT H0" : "FAIL TO REJECT H0"));
+  L.push("  Proportion    H0: p = " + fmt(cfg.p0, 3) + "   H1: p " + sym[cfg.propAlt] + " " + fmt(cfg.p0, 3));
+  L.push("                z = " + fmt(r.zStat, 4) + "   critical = " + fmt(r.zCrit, 4) +
+         "   p = " + pfull(r.zP) +
+         "   -> " + (r.zReject ? "REJECT H0" : "FAIL TO REJECT H0"));
+  L.push("");
+  L.push("CONCLUSION");
+  const concl = el("concl").textContent;
+  let line = "  ";
+  for (const word of concl.split(/\s+/)) {
+    if ((line + word).length > 96) { L.push(line); line = "  "; }
+    line += word + " ";
+  }
+  if (line.trim()) L.push(line);
+  return L;
+}
+
+function buildResults() {
+  const lines = resultLines(last);
+  const W = 1000, lh = 24, head = 74, foot = 40;
+  const H = head + lines.length * lh + foot;
+  const o = offscreen(W, H), ctx = o.ctx;
+  ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, 56);
+  ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 20px 'Segoe UI', Arial, sans-serif";
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText("Statistical Inference Calculator", 30, 29);
+  ctx.font = "12px 'Segoe UI', Arial, sans-serif";
+  ctx.fillStyle = "#7FB3D5";
+  ctx.fillText("one sample: mean, variance, proportion", 350, 30);
+  let y = head + 8;
+  for (const ln of lines) {
+    const bold = /^[A-Z ]{6,}$/.test(ln.trim());
+    ctx.font = (bold ? "bold " : "") + "15px 'Consolas','Menlo',monospace";
+    ctx.fillStyle = bold ? NAVY : INK;
+    ctx.fillText(ln, 30, y);
+    y += lh;
+  }
+  ctx.font = "11.5px 'Segoe UI', Arial, sans-serif";
+  ctx.fillStyle = GREY;
+  ctx.fillText("alpha = " + fmt(last.cfg.alpha, 3) + "   n = " + last.n +
+               "   generated " + new Date().toLocaleString(), 30, H - 18);
+  return o.cv;
+}
+
+function saveResults() {
+  if (!last) { showError("Compute the results first."); return; }
+  downloadPNG(buildResults(), "statistics-results.png");
+}
+
+function buildFigures() {
+  const items = [];
+  const specs = window.__charts || [];
+  const titles = [el("ci0h").textContent, el("ci1h").textContent, el("ci2h").textContent,
+                  el("d0h").textContent, el("d1h").textContent, el("d2h").textContent];
+  for (let i = 0; i < specs.length; i++) {
+    items.push({ kind: specs[i][0], spec: specs[i][1], title: titles[i],
+                 h: specs[i][0] === "ci" ? 170 : 200 });
+  }
+  const W = 940, gap = 22, barH = 30;
+  let H = 56 + 16;
+  for (const it of items) H += it.h + barH + gap;
+  const o = offscreen(W, H), ctx = o.ctx;
+  ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, 56);
+  ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 20px 'Segoe UI', Arial, sans-serif";
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText("Confidence intervals and rejection regions", 30, 29);
+  let y = 56 + 16;
+  for (const it of items) {
+    ctx.fillStyle = BLUE;
+    ctx.font = "bold 12px 'Segoe UI', Arial, sans-serif";
+    ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    ctx.fillText(it.title.toUpperCase(), 40, y + 14);
+    ctx.save();
+    ctx.translate(20, y + barH);
+    if (it.kind === "ci") drawCI(ctx, W - 40, it.h, it.spec);
+    else drawDist(ctx, W - 40, it.h, it.spec);
+    ctx.restore();
+    ctx.strokeStyle = "#EDF1F4"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(20, y + barH + it.h + 8); ctx.lineTo(W - 20, y + barH + it.h + 8); ctx.stroke();
+    y += it.h + barH + gap;
+  }
+  return o.cv;
+}
+
+function saveFigures() {
+  if (!last) { showError("Compute the results first."); return; }
+  downloadPNG(buildFigures(), "statistics-figures.png");
+}
+
+/* ------------------------------------------------------------------ wire */
+function clearAll() {
+  el("data").value = "";
+  el("count").textContent = "0 values";
+  showError("");
+  ["sumBody", "ciBody", "testBody"].forEach(function (id) { el(id).innerHTML = ""; });
+  el("concl").textContent = "";
+  el("nLead").textContent = "0";
+  last = null;
+  for (let i = 0; i < 3; i++) {
+    const a = geom("ci" + i, 170, 215), b = geom("d" + i, 200, 250);
+    fitCanvas(a.cv, a.w, a.h);
+    fitCanvas(b.cv, b.w, b.h);
+  }
+}
+
+el("btnGo").addEventListener("click", function () { run(false); });
+el("btnExample").addEventListener("click", function () { el("data").value = EXAMPLE; run(false); });
+el("btnClear").addEventListener("click", clearAll);
+el("btnRes").addEventListener("click", saveResults);
+el("btnFig").addEventListener("click", saveFigures);
+el("btnPrint").addEventListener("click", function () { window.print(); });
+function syncPrintData() { el("dataPrint").textContent = el("data").value.trim(); }
+window.addEventListener("beforeprint", syncPrintData);
+
+let timer = null;
+el("data").addEventListener("input", function () {
+  clearTimeout(timer);
+  timer = setTimeout(function () { run(true); }, 260);
+});
+["alpha", "mu0", "sigma0", "p0", "ruleThr"].forEach(function (id) {
+  el(id).addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(function () { run(true); }, 320); });
+});
+["ruleOp", "meanAlt", "varAlt", "propAlt"].forEach(function (id) {
+  el(id).addEventListener("change", function () { run(true); });
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(false); }
+});
+window.addEventListener("resize", function () { if (last) drawAll(last); });
+
+el("data").value = EXAMPLE;
+run(true);
+</script>
+</body>
+</html>
