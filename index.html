@@ -89,7 +89,21 @@ canvas{display:block; width:100%; height:auto}
 section.card > .lead{font-size:12.5px; color:var(--grey); margin:-4px 0 10px}
 .tw{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -2px}
 .tw table{min-width:100%}
+.sub3{font-size:11.5px; text-transform:uppercase; letter-spacing:.8px; color:var(--navy);
+  font-weight:700; margin:14px 0 7px}
+.chip{display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px;
+  background:#E8F1F8; color:#12557F; margin-right:6px}
+.chip.warn{background:#FBEDE1; color:#B4550C}
+.mini{font-size:11.5px; color:var(--grey); line-height:1.45}
+.scrollhint{display:none; font-size:11px; color:var(--grey); margin-top:3px}
+.gname{font-weight:700; color:var(--navy)}
 @media (max-width:900px){
+  #anTable th,#anTable td{padding-left:5px; padding-right:5px}
+  #anTable{font-size:11.5px}
+  #anTable th{font-size:10.5px; letter-spacing:.2px}
+}
+@media (max-width:900px){
+  .scrollhint{display:block}
   .wrap{grid-template-columns:minmax(0,1fr); padding:12px}
   .tw table{font-size:12px}
   header{padding:13px 15px}
@@ -119,7 +133,7 @@ section.card > .lead{font-size:12.5px; color:var(--grey); margin:-4px 0 10px}
 <header>
   <div>
     <h1>Statistical Inference Calculator</h1>
-    <div class="sub">confidence intervals &middot; hypothesis tests &middot; mean, variance, proportion</div>
+    <div class="sub">confidence intervals &middot; hypothesis tests &middot; mean, variance, proportion &middot; two samples &middot; ANOVA</div>
   </div>
   <div class="spacer"></div>
   <div class="tools">
@@ -196,6 +210,53 @@ section.card > .lead{font-size:12.5px; color:var(--grey); margin:-4px 0 10px}
       </div>
       <div class="err" id="err"></div>
     </section>
+    <section class="card">
+      <h2>3 &middot; Two samples</h2>
+      <div class="row">
+        <div class="fld"><label for="tsKnown">Standard deviations</label>
+          <select id="tsKnown">
+            <option value="known">sigma1, sigma2 known (z)</option>
+            <option value="unknown">s1, s2 from the samples (t)</option>
+          </select></div>
+        <div class="fld"><label for="tsAlt">H1 for mu1 &minus; mu2</label>
+          <select id="tsAlt">
+            <option value="two-sided">mu1 &ne; mu2</option>
+            <option value="greater">mu1 &gt; mu2</option>
+            <option value="less">mu1 &lt; mu2</option>
+          </select></div>
+      </div>
+      <div class="row">
+        <div class="fld"><label for="n1">n1</label><input type="text" id="n1" value="50"></div>
+        <div class="fld"><label for="n2">n2</label><input type="text" id="n2" value="50"></div>
+      </div>
+      <div class="row">
+        <div class="fld"><label for="x1">Mean x&#772;1</label><input type="text" id="x1" value="88.42"></div>
+        <div class="fld"><label for="x2">Mean x&#772;2</label><input type="text" id="x2" value="80.61"></div>
+      </div>
+      <div class="row">
+        <div class="fld"><label for="s1" id="s1lab">sigma1</label><input type="text" id="s1" value="5.62"></div>
+        <div class="fld"><label for="s2" id="s2lab">sigma2</label><input type="text" id="s2" value="4.83"></div>
+      </div>
+      <div class="mini" style="margin-top:2px">The test follows the lecture: z when both sigmas are known, pooled t when 0.5 &le; s1/s2 &le; 2, unpooled t otherwise. alpha comes from Settings.</div>
+      <div class="row" style="margin-top:9px">
+        <button id="btnTsExample">Lecture example</button>
+        <button id="btnTsClear">Clear</button>
+      </div>
+      <div class="err" id="err2"></div>
+    </section>
+
+    <section class="card">
+      <h2>4 &middot; One-way ANOVA</h2>
+      <textarea id="anova" spellcheck="false" placeholder="One group per line, values separated by commas or spaces"></textarea>
+      <div id="anovaPrint" class="dataprint"></div>
+      <div class="badge" id="acount">0 groups</div>
+      <div class="row" style="margin-top:9px">
+        <button id="btnAnExample">Lecture example</button>
+        <button id="btnAnClear">Clear</button>
+      </div>
+      <div class="mini" style="margin-top:2px">One group per line. Every group needs at least 2 values. alpha comes from Settings.</div>
+      <div class="err" id="err3"></div>
+    </section>
   </div>
 
   <div>
@@ -211,6 +272,7 @@ section.card > .lead{font-size:12.5px; color:var(--grey); margin:-4px 0 10px}
         <thead><tr><th>Parameter</th><th class="num">Lower</th><th class="num">Estimate</th><th class="num">Upper</th><th class="num">Width</th></tr></thead>
         <tbody id="ciBody"></tbody>
       </table></div>
+      <div class="scrollhint">Scroll the table sideways to see every column.</div>
       <div class="chartbox"><h3 id="ci0h">Mean</h3><canvas id="ci0" width="900" height="170"></canvas></div>
       <div class="chartbox"><h3 id="ci1h">Variance</h3><canvas id="ci1" width="900" height="170"></canvas></div>
       <div class="chartbox"><h3 id="ci2h">Proportion</h3><canvas id="ci2" width="900" height="170"></canvas></div>
@@ -222,10 +284,36 @@ section.card > .lead{font-size:12.5px; color:var(--grey); margin:-4px 0 10px}
         <thead><tr><th>Test</th><th>H0</th><th>H1</th><th class="num">Statistic</th><th class="num">df</th><th class="num">Critical</th><th class="num">p-value</th><th>Decision</th></tr></thead>
         <tbody id="testBody"></tbody>
       </table></div>
+      <div class="scrollhint">Scroll the table sideways to see every column.</div>
       <div class="chartbox"><h3 id="d0h">t distribution</h3><canvas id="d0" width="900" height="200"></canvas></div>
       <div class="chartbox"><h3 id="d1h">chi-square distribution</h3><canvas id="d1" width="900" height="200"></canvas></div>
       <div class="chartbox"><h3 id="d2h">standard normal</h3><canvas id="d2" width="900" height="200"></canvas></div>
       <div class="note" id="concl"></div>
+    </section>
+    <section class="card">
+      <h2>Two-sample inference</h2>
+      <div class="lead" id="tsLead">Difference between two means mu1 &minus; mu2.</div>
+      <div class="tw"><table>
+        <thead><tr><th>Quantity</th><th class="num">Value</th></tr></thead>
+        <tbody id="tsBody"></tbody></table></div>
+      <div class="scrollhint">Scroll the table sideways to see every column.</div>
+      <div class="chartbox"><h3 id="ci3h">Difference mu1 &minus; mu2 (95% CI)</h3><canvas id="ci3" width="900" height="170"></canvas></div>
+    </section>
+
+    <section class="card">
+      <h2>One-way ANOVA</h2>
+      <div class="lead" id="anLead">Comparing k population means.</div>
+      <div class="tw"><table id="anTable">
+        <thead><tr><th>Source of variation</th><th class="num">SS</th><th class="num">df</th>
+        <th class="num">MS</th><th class="num">F</th><th class="num">p-value</th></tr></thead>
+        <tbody id="anBody"></tbody></table></div>
+      <div class="scrollhint">Scroll the table sideways to see every column.</div>
+      <div class="sub3">Group summaries</div>
+      <div class="tw"><table>
+        <thead><tr><th>Group</th><th class="num">n</th><th class="num">Total</th><th class="num">Mean</th></tr></thead>
+        <tbody id="anMeans"></tbody></table></div>
+      <div class="chartbox"><h3 id="d3h">F distribution</h3><canvas id="d3" width="900" height="200"></canvas></div>
+      <div class="note" id="anConcl"></div>
     </section>
   </div>
 </div>
@@ -358,6 +446,25 @@ function chi2Ppf(p, df) {
   let hi = 1.0;
   while (chi2Cdf(hi, df) < p && hi < 1e7) hi *= 2;
   return invert(x => chi2Cdf(x, df), p, 0, hi);
+}
+
+/* F distribution, used by the one-way ANOVA section */
+function fCdf(x, d1, d2) {
+  if (!(x > 0)) return 0.0;
+  return betai(d1 / 2.0, d2 / 2.0, d1 * x / (d1 * x + d2));
+}
+function fSf(x, d1, d2) { return 1.0 - fCdf(x, d1, d2); }
+function fPdf(x, d1, d2) {
+  if (!(x > 0)) return 0.0;
+  const lb = gammaln((d1 + d2) / 2) - gammaln(d1 / 2) - gammaln(d2 / 2)
+           + (d1 / 2) * Math.log(d1 / d2);
+  return Math.exp(lb + (d1 / 2 - 1) * Math.log(x)
+                  - ((d1 + d2) / 2) * Math.log(1 + d1 * x / d2));
+}
+function fPpf(p, d1, d2) {
+  let hi = 1.0;
+  while (fCdf(hi, d1, d2) < p && hi < 1e9) hi *= 2;
+  return invert(x => fCdf(x, d1, d2), p, 0, hi);
 }
 
 /* ------------------------------------------------------------------ input */
@@ -646,10 +753,13 @@ function drawCI(ctx, W, H, s) {
   ctx.textBaseline = "top";
   const lowTxt = "lower " + fmt(lo), upTxt = "upper " + fmt(hi);
   const wl = ctx.measureText(lowTxt).width, wu = ctx.measureText(upTxt).width;
+  const lx = Math.max(L - 8, Math.min(x1 - wl / 2, W - R - wl));
+  const ux = Math.min(W - R + 8, Math.max(x2 + wu / 2, L + wu));
+  const collide = (lx + wl + 6) > (ux - wu);
   ctx.textAlign = "left";
-  ctx.fillText(lowTxt, Math.max(L - 8, Math.min(x1, W - R - wl)), labY);
+  ctx.fillText(lowTxt, lx, labY);
   ctx.textAlign = "right";
-  ctx.fillText(upTxt, Math.min(W - R + 8, Math.max(x2, L + wu)), labY);
+  ctx.fillText(upTxt, ux, collide ? labY + 15 : labY);
 }
 
 function drawDist(ctx, W, H, s) {
@@ -659,12 +769,16 @@ function drawDist(ctx, W, H, s) {
   if (s.kind === "chi2") {
     a = 0;
     b = Math.max(chi2Ppf(0.9995, s.df), s.stat * 1.15, Math.max.apply(null, crits) * 1.12);
+  } else if (s.kind === "f") {
+    a = 0;
+    b = Math.max(fPpf(0.999, s.df1, s.df2), s.stat * 1.15, Math.max.apply(null, crits) * 1.15);
   } else {
     a = Math.min(-4.2, s.stat - 0.5, Math.min.apply(null, crits) - 0.5);
     b = Math.max(4.2, s.stat + 0.5, Math.max.apply(null, crits) + 0.5);
   }
   const pdf = s.kind === "t" ? (x => tPdf(x, s.df))
             : s.kind === "chi2" ? (x => chi2Pdf(x, s.df))
+            : s.kind === "f" ? (x => fPdf(x, s.df1, s.df2))
             : (x => normPdf(x));
   const N = 280, xs = [], ys = [];
   let ymax = 0;
@@ -745,8 +859,12 @@ function drawDist(ctx, W, H, s) {
   ctx.fillStyle = BLUE;
   ctx.font = "bold 11px 'Segoe UI', Arial, sans-serif";
   const near = Math.abs(X(s.stat) - X(c0)) < 96;
+  const ow = ctx.measureText("observed").width;
+  let ox = X(s.stat) + (s.stat > c0 ? -6 : 6);
   ctx.textAlign = s.stat > c0 ? "right" : "left";
-  ctx.fillText("observed", X(s.stat) + (s.stat > c0 ? -6 : 6), top + (near ? 34 : 18));
+  if (ctx.textAlign === "left" && ox + ow > W - R) { ctx.textAlign = "right"; ox = X(s.stat) - 6; }
+  if (ctx.textAlign === "right" && ox - ow < L) { ctx.textAlign = "left"; ox = X(s.stat) + 6; }
+  ctx.fillText("observed", ox, top + (near ? 34 : 18));
 }
 
 /* ------------------------------------------------------------------- app */
@@ -755,7 +873,16 @@ const EXAMPLE = "34.5 28.2 41.0 36.7 30.4 25.8 44.1 32.9 38.5 29.6 " +
                 "45.5 34.1 28.9 40.3 32.2 36.0 24.7 43.4 31.1 38.8 " +
                 "29.3 46.1 33.0 27.6 41.7 35.6 30.1 39.4 25.2 44.8";
 
-let last = null;
+/* Lecture 8, example 1: hotel room rates, New Orleans against Phoenix */
+const TS_EXAMPLE = { known: "known", n1: "50", x1: "88.42", s1: "5.62",
+                     n2: "50", x2: "80.61", s2: "4.83", alt: "two-sided" };
+
+/* Lecture 8, example 2: exam scores of the front, middle and back rows */
+const AN_EXAMPLE = "82 83 97 93 55 67 53\n" +
+                   "83 78 68 63 77 54 69 51 61\n" +
+                   "38 59 55 66 45 52 52 61";
+
+let last = null, lastTs = null, lastAn = null;
 
 function readConfig() {
   return {
@@ -771,80 +898,376 @@ function readConfig() {
   };
 }
 
-function showError(msg) {
-  const box = el("err");
+function showError(msg) { showErrBox("err", msg); }
+function showError2(msg) { showErrBox("err2", msg); }
+function showError3(msg) { showErrBox("err3", msg); }
+function showErrBox(id, msg) {
+  const box = el(id);
+  if (!box) return;
   if (!msg) { box.className = "err"; box.textContent = ""; return; }
   box.className = "err on";
   box.textContent = msg;
 }
 
-function run(quiet) {
-  let vals, bad, cfg;
+function readAlpha() {
+  const alpha = numOr("alpha", "The significance level alpha");
+  if (!(alpha > 0 && alpha < 1)) throw new Error("The significance level alpha must be between 0 and 1.");
+  return alpha;
+}
+
+/* ------------------------------------------------- two independent samples */
+function readTwoSample() {
+  const known = el("tsKnown").value === "known";
+  return {
+    known: known,
+    alt: el("tsAlt").value,
+    n1: numOr("n1", "n1"), x1: numOr("x1", "x-bar 1"),
+    s1: numOr("s1", known ? "sigma1" : "s1"),
+    n2: numOr("n2", "n2"), x2: numOr("x2", "x-bar 2"),
+    s2: numOr("s2", known ? "sigma2" : "s2")
+  };
+}
+
+function analyseTwoSample(c, alpha) {
+  if (!(c.n1 > 1) || !(c.n2 > 1)) throw new Error("Each sample needs n >= 2.");
+  if (!(c.s1 > 0) || !(c.s2 > 0)) throw new Error("Both standard deviations must be greater than 0.");
+  const diff = c.x1 - c.x2;
+  const out = { c: c, alpha: alpha, diff: diff };
+
+  if (c.known) {
+    out.method = "z";
+    out.rule = "sigma1 and sigma2 are known, so the test value is z.";
+    out.se = Math.sqrt(c.s1 * c.s1 / c.n1 + c.s2 * c.s2 / c.n2);
+    out.stat = diff / out.se;
+    out.df = null;
+    out.crit = c.alt === "two-sided" ? normPpf(1 - alpha / 2)
+             : c.alt === "greater" ? normPpf(1 - alpha) : normPpf(alpha);
+    out.p = tailP(out.stat, normCdf, normSf, c.alt);
+    out.critCi = normPpf(1 - alpha / 2);
+    out.reject = c.alt === "two-sided" ? Math.abs(out.stat) > Math.abs(out.crit)
+               : c.alt === "greater" ? out.stat > out.crit : out.stat < out.crit;
+  } else {
+    out.ratio = c.s1 / c.s2;
+    out.pooled = out.ratio >= 0.5 && out.ratio <= 2;
+    if (out.pooled) {
+      out.sp2 = ((c.n1 - 1) * c.s1 * c.s1 + (c.n2 - 1) * c.s2 * c.s2) / (c.n1 + c.n2 - 2);
+      out.se = Math.sqrt(out.sp2 * (1 / c.n1 + 1 / c.n2));
+      out.df = c.n1 + c.n2 - 2;
+      out.rule = "sigma1 and sigma2 are unknown and 0.5 <= s1/s2 <= 2, so the variances are pooled (sp) and df = n1 + n2 - 2.";
+    } else {
+      out.se = Math.sqrt(c.s1 * c.s1 / c.n1 + c.s2 * c.s2 / c.n2);
+      out.df = Math.min(c.n1 - 1, c.n2 - 1);
+      out.rule = "sigma1 and sigma2 are unknown and s1/s2 is outside 0.5-2, so the variances are not pooled and df = min(n1-1, n2-1).";
+    }
+    out.method = "t";
+    out.stat = diff / out.se;
+    out.crit = c.alt === "two-sided" ? tPpf(1 - alpha / 2, out.df) : tPpf(1 - alpha, out.df);
+    out.p = tailP(out.stat, v => tCdf(v, out.df), v => tSf(v, out.df), c.alt);
+    out.critCi = tPpf(1 - alpha / 2, out.df);
+    out.reject = c.alt === "two-sided" ? Math.abs(out.stat) > out.crit
+               : c.alt === "greater" ? out.stat > out.crit : out.stat < out.crit;
+  }
+  out.ci = [diff - out.critCi * out.se, diff + out.critCi * out.se];
+  return out;
+}
+
+/* ------------------------------------------------------------------ ANOVA */
+function parseGroups(text) {
+  const lines = String(text).split(/\n/).map(function (s) { return s.trim(); })
+                    .filter(function (s) { return s.length; });
+  const groups = [], bad = [];
+  for (const ln of lines) {
+    const p = parseNumbers(ln);
+    if (p.bad.length) bad.push(p.bad.join(", "));
+    if (p.vals.length) groups.push(p.vals);
+  }
+  return { groups: groups, bad: bad };
+}
+
+function analyseAnova(groups, alpha) {
+  const k = groups.length;
+  if (k < 2) throw new Error("At least 2 groups are needed, one group per line.");
+  for (let i = 0; i < k; i++) {
+    if (groups[i].length < 2) {
+      throw new Error("Group " + (i + 1) + " has " + groups[i].length +
+        " value(s). Every group needs at least 2 values.");
+    }
+  }
+  const ns = groups.map(function (g) { return g.length; });
+  const N = ns.reduce(function (a, b) { return a + b; }, 0);
+  const sums = groups.map(function (g) {
+    return g.reduce(function (a, b) { return a + b; }, 0);
+  });
+  const total = sums.reduce(function (a, b) { return a + b; }, 0);
+  const gm = total / N;
+  let sumsq = 0;
+  for (const g of groups) for (const v of g) sumsq += v * v;
+  const sst = sumsq - total * total / N;
+  let sstr = -total * total / N;
+  for (let i = 0; i < k; i++) sstr += sums[i] * sums[i] / ns[i];
+  const sse = sst - sstr;
+  const df1 = k - 1, df2 = N - k;
+  const mstr = sstr / df1, mse = sse / df2;
+  if (!(mse > 0)) throw new Error("Every group has the same value inside it, so the within-group variance is 0 and F cannot be computed.");
+  const F = mstr / mse;
+  const p = fSf(F, df1, df2);
+  const crit = fPpf(1 - alpha, df1, df2);
+  return {
+    groups: groups, ns: ns, sums: sums,
+    means: sums.map(function (s, i) { return s / ns[i]; }),
+    N: N, k: k, total: total, gm: gm,
+    sst: sst, sstr: sstr, sse: sse,
+    df1: df1, df2: df2, mstr: mstr, mse: mse,
+    F: F, p: p, crit: crit, reject: F > crit, alpha: alpha
+  };
+}
+
+/* -------------------------------------------------------------- rendering */
+function pillFor(rej) {
+  return rej ? '<span class="pill rej">Reject H0</span>'
+             : '<span class="pill keep">Fail to reject H0</span>';
+}
+
+function renderTwoSample(r) {
+  const c = r.c;
+  const chip = r.method === "z" ? '<span class="chip">z test</span>'
+             : (r.pooled ? '<span class="chip">pooled t</span>'
+                         : '<span class="chip warn">unpooled t</span>');
+  const rows = [
+    ["Test used", chip],
+    ["x&#772;1 &minus; x&#772;2", fmt(r.diff)],
+    ["Standard error", fmt(r.se)]
+  ];
+  if (!c.known) rows.push(["s1 / s2", fmt(r.ratio, 3)]);
+  if (r.pooled) rows.push(["Pooled variance sp&#178;", fmt(r.sp2)]);
+  rows.push(["Test value", (r.method === "z" ? "z = " : "t = ") + fmt(r.stat, 3)]);
+  rows.push(["Degrees of freedom", r.df === null ? "&ndash;" : String(r.df)]);
+  rows.push(["Critical value", (c.alt === "two-sided" ? "&plusmn;" : "") + fmt(r.crit, 3)]);
+  rows.push(["p-value", pfmt(r.p)]);
+  rows.push(["Decision", pillFor(r.reject)]);
+  rows.push([Math.round((1 - r.alpha) * 100) + "% CI for mu1 &minus; mu2",
+             "[ " + fmt(r.ci[0]) + " , " + fmt(r.ci[1]) + " ]"]);
+  el("tsBody").innerHTML =
+    '<tr><td colspan="2" class="mini">' + esc(r.rule) + "</td></tr>" +
+    rows.map(function (row) {
+      return "<tr><td>" + row[0] + '</td><td class="num">' + row[1] + "</td></tr>";
+    }).join("");
+  el("tsLead").innerHTML = "Independent samples: n1 = " + c.n1 + ", n2 = " + c.n2 +
+    ", alpha = " + fmt(r.alpha, 3) + ".";
+}
+
+function renderAnova(r) {
+  const rows = [
+    ["Between treatments", fmt(r.sstr), String(r.df1), fmt(r.mstr), fmt(r.F), pfmt(r.p)],
+    ["Error (within treatment)", fmt(r.sse), String(r.df2), fmt(r.mse), "&ndash;", "&ndash;"],
+    ["Total", fmt(r.sst), String(r.N - 1), "&ndash;", "&ndash;", "&ndash;"]
+  ];
+  el("anBody").innerHTML = rows.map(function (row) {
+    return "<tr><td>" + row[0] +
+           '</td><td class="num">' + row[1] +
+           '</td><td class="num">' + row[2] +
+           '</td><td class="num">' + row[3] +
+           '</td><td class="num">' + row[4] +
+           '</td><td class="num">' + row[5] + "</td></tr>";
+  }).join("");
+
+  el("anMeans").innerHTML = r.means.map(function (m, i) {
+    return "<tr><td>Group " + (i + 1) + "</td>" +
+           '<td class="num">' + r.ns[i] + "</td>" +
+           '<td class="num">' + fmt(r.sums[i], 2) + "</td>" +
+           '<td class="num">' + fmt(m, 3) + "</td></tr>";
+  }).join("");
+
+  el("anLead").innerHTML = "k = " + r.k + " groups, N = " + r.N +
+    ", grand mean = " + fmt(r.gm, 3) + ", alpha = " + fmt(r.alpha, 3) + ".";
+
+  const pct = fmt(r.alpha, 3);
+  const head = "F = " + fmt(r.F, 3) + " (" + pnum(r.p) + ") with df (" + r.df1 + ", " + r.df2 +
+               "). Critical value F(" + pct + ")(" + r.df1 + ", " + r.df2 + ") = " + fmt(r.crit, 3) + ". ";
+  el("anConcl").innerHTML = head + (r.reject
+    ? "F &gt; " + fmt(r.crit, 3) + ", so we reject H0: at least one of the means differs. " + pillFor(true)
+    : "F &lt; " + fmt(r.crit, 3) + ", so we fail to reject H0: there is no evidence that the means differ. " + pillFor(false));
+}
+
+/* ------------------------------------------------------------------- run */
+function clearOneSample() {
+  ["sumBody", "ciBody", "testBody"].forEach(function (id) { el(id).innerHTML = ""; });
+  el("concl").textContent = "";
+  el("nLead").textContent = "0";
+}
+function clearTwoSample() {
+  el("tsBody").innerHTML = "";
+  el("tsLead").textContent = "Difference between two means mu1 - mu2.";
+  el("ci3h").textContent = "Difference mu1 - mu2";
+  clearCanvas("ci3", 170, 215);
+}
+function clearAnova() {
+  el("anBody").innerHTML = "";
+  el("anMeans").innerHTML = "";
+  el("anConcl").textContent = "";
+  el("anLead").textContent = "Comparing k population means.";
+  el("d3h").textContent = "F distribution";
+  clearCanvas("d3", 200, 250);
+}
+function clearCanvas(id, hDesk, hMob) {
+  const cv = el(id);
+  if (!cv) return;
+  const g = geom(id, hDesk, hMob);
+  const ctx = fitCanvas(g.cv, g.w, g.h);
+  ctx.clearRect(0, 0, g.w, g.h);
+}
+
+function runOneSample(quiet) {
   try {
     const parsed = parseNumbers(el("data").value);
-    vals = parsed.vals; bad = parsed.bad;
-    el("count").textContent = vals.length + (vals.length === 1 ? " value" : " values");
-    if (bad.length) {
-      throw new Error("These entries are not numbers: " + bad.slice(0, 6).join(", ") +
-        (bad.length > 6 ? " ..." : "") + ". Use digits, a decimal point and a minus sign only.");
+    el("count").textContent = parsed.vals.length + (parsed.vals.length === 1 ? " value" : " values");
+    if (parsed.bad.length) {
+      throw new Error("These entries are not numbers: " + parsed.bad.slice(0, 6).join(", ") +
+        (parsed.bad.length > 6 ? " ..." : "") + ". Use digits, a decimal point and a minus sign only.");
     }
-    if (vals.length === 0) throw new Error("The data box is empty. Paste your observations, one value per line or separated by commas.");
-    if (vals.length < 3) throw new Error("Only " + vals.length + " value(s) read. At least 3 observations are needed.");
-    cfg = readConfig();
-    const r = analyse(vals, cfg);
+    if (parsed.vals.length === 0) {
+      throw new Error("The data box is empty. Paste your observations, one value per line or separated by commas.");
+    }
+    if (parsed.vals.length < 3) {
+      throw new Error("Only " + parsed.vals.length + " value(s) read. At least 3 observations are needed.");
+    }
+    const cfg = readConfig();
+    const r = analyse(parsed.vals, cfg);
     last = r;
     showError("");
     renderSummary(r);
     renderCI(r);
     renderTests(r);
-    drawAll(r);
   } catch (e) {
+    last = null;
+    clearOneSample();
     if (!quiet || (el("data").value || "").trim().length) showError(e.message);
   }
 }
 
-function drawAll(r) {
-  const cfg = r.cfg;
-  const s02 = cfg.sigma0 * cfg.sigma0;
-  const ci = [
-    { lo: r.ciMean[0], est: r.mean, hi: r.ciMean[1], ref: cfg.mu0,
-      refLabel: "mu0 = " + fmt(cfg.mu0, 1) },
-    { lo: r.ciVar[0], est: r.variance, hi: r.ciVar[1], ref: s02,
-      refLabel: "sigma0^2 = " + fmt(s02, 2) },
-    { lo: r.ciProp[0], est: r.ph, hi: r.ciProp[1], ref: cfg.p0,
-      refLabel: "p0 = " + fmt(cfg.p0, 3) }
-  ];
-  const names = ["Mean", "Variance", "Proportion"];
-  for (let i = 0; i < 3; i++) {
-    el("ci" + i + "h").textContent = names[i] + " (" + Math.round((1 - cfg.alpha) * 100) + "% CI)";
-    const g = geom("ci" + i, 170, 215);
-    drawCI(fitCanvas(g.cv, g.w, g.h), g.w, g.h, ci[i]);
+function runTwoSample(quiet) {
+  try {
+    const alpha = readAlpha();
+    const c = readTwoSample();
+    const r = analyseTwoSample(c, alpha);
+    lastTs = r;
+    showError2("");
+    renderTwoSample(r);
+  } catch (e) {
+    lastTs = null;
+    clearTwoSample();
+    if (!quiet) showError2(e.message);
+  }
+}
+
+function runAnova(quiet) {
+  try {
+    const alpha = readAlpha();
+    const p = parseGroups(el("anova").value);
+    if (p.bad.length) {
+      throw new Error("These entries are not numbers: " + p.bad.slice(0, 3).join(" | ") + ".");
+    }
+    el("acount").textContent = p.groups.length + (p.groups.length === 1 ? " group" : " groups");
+    if (!p.groups.length) throw new Error("The ANOVA box is empty. Put one group per line.");
+    const r = analyseAnova(p.groups, alpha);
+    lastAn = r;
+    showError3("");
+    renderAnova(r);
+  } catch (e) {
+    lastAn = null;
+    el("acount").textContent = parseGroups(el("anova").value).groups.length + " groups";
+    clearAnova();
+    if (!quiet) showError3(e.message);
+  }
+}
+
+function run(quiet) {
+  runOneSample(quiet);
+  runTwoSample(quiet);
+  runAnova(quiet);
+  drawAll();
+}
+
+function drawAll() {
+  const charts = [];
+  if (last) {
+    const r = last, cfg = r.cfg;
+    const s02 = cfg.sigma0 * cfg.sigma0;
+    const ci = [
+      { lo: r.ciMean[0], est: r.mean, hi: r.ciMean[1], ref: cfg.mu0,
+        refLabel: "mu0 = " + fmt(cfg.mu0, 1) },
+      { lo: r.ciVar[0], est: r.variance, hi: r.ciVar[1], ref: s02,
+        refLabel: "sigma0^2 = " + fmt(s02, 2) },
+      { lo: r.ciProp[0], est: r.ph, hi: r.ciProp[1], ref: cfg.p0,
+        refLabel: "p0 = " + fmt(cfg.p0, 3) }
+    ];
+    const names = ["Mean", "Variance", "Proportion"];
+    for (let i = 0; i < 3; i++) {
+      el("ci" + i + "h").textContent = names[i] + " (" + Math.round((1 - cfg.alpha) * 100) + "% CI)";
+      const g = geom("ci" + i, 170, 215);
+      drawCI(fitCanvas(g.cv, g.w, g.h), g.w, g.h, ci[i]);
+      charts.push({ kind: "ci", spec: ci[i], titleId: "ci" + i + "h" });
+    }
+
+    const twoTail = cfg.meanAlt === "two-sided";
+    const d0 = {
+      kind: "t", df: r.df, alt: cfg.meanAlt, crits: [r.tCrit], stat: r.tStat,
+      critLabel: "critical t = " + (twoTail ? "\u00b1" : "") + fmt(r.tCrit, 3)
+    };
+    const d1 = {
+      kind: "chi2", df: r.df, alt: cfg.varAlt,
+      crits: cfg.varAlt === "two-sided" ? r.chiCrit.slice() : [r.chiCrit],
+      stat: r.chiStat,
+      critLabel: "critical chi2 = " + (cfg.varAlt === "two-sided"
+        ? fmt(r.chiCrit[0], 3) + " / " + fmt(r.chiCrit[1], 3) : fmt(r.chiCrit, 3))
+    };
+    const d2 = {
+      kind: "z", df: r.df, alt: cfg.propAlt, crits: [r.zCrit], stat: r.zStat,
+      critLabel: "critical z = " + (cfg.propAlt === "two-sided" ? "\u00b1" : "") + fmt(r.zCrit, 3)
+    };
+    el("d0h").textContent = "t distribution (df = " + r.df + ") - rejection region shaded";
+    el("d1h").textContent = "chi-square distribution (df = " + r.df + ") - rejection region shaded";
+    el("d2h").textContent = "standard normal - rejection region shaded";
+    const g0 = geom("d0", 200, 250), g1 = geom("d1", 200, 250), g2 = geom("d2", 200, 250);
+    drawDist(fitCanvas(g0.cv, g0.w, g0.h), g0.w, g0.h, d0);
+    drawDist(fitCanvas(g1.cv, g1.w, g1.h), g1.w, g1.h, d1);
+    drawDist(fitCanvas(g2.cv, g2.w, g2.h), g2.w, g2.h, d2);
+    charts.push({ kind: "d", spec: d0, titleId: "d0h" });
+    charts.push({ kind: "d", spec: d1, titleId: "d1h" });
+    charts.push({ kind: "d", spec: d2, titleId: "d2h" });
+  } else {
+    for (let i = 0; i < 3; i++) {
+      el("ci" + i + "h").textContent = ["Mean", "Variance", "Proportion"][i] + " (CI)";
+      clearCanvas("ci" + i, 170, 215);
+      el("d" + i + "h").textContent = ["t distribution", "chi-square distribution", "standard normal"][i];
+      clearCanvas("d" + i, 200, 250);
+    }
   }
 
-  const twoTail = cfg.meanAlt === "two-sided";
-  const d0 = {
-    kind: "t", df: r.df, alt: cfg.meanAlt, crits: [r.tCrit], stat: r.tStat,
-    critLabel: "critical t = " + (twoTail ? "\u00b1" : "") + fmt(r.tCrit, 3)
-  };
-  const d1 = {
-    kind: "chi2", df: r.df, alt: cfg.varAlt,
-    crits: cfg.varAlt === "two-sided" ? r.chiCrit.slice() : [r.chiCrit],
-    stat: r.chiStat,
-    critLabel: "critical chi2 = " + (cfg.varAlt === "two-sided"
-      ? fmt(r.chiCrit[0], 3) + " / " + fmt(r.chiCrit[1], 3) : fmt(r.chiCrit, 3))
-  };
-  const d2 = {
-    kind: "z", df: r.df, alt: cfg.propAlt, crits: [r.zCrit], stat: r.zStat,
-    critLabel: "critical z = " + (cfg.propAlt === "two-sided" ? "\u00b1" : "") + fmt(r.zCrit, 3)
-  };
-  el("d0h").textContent = "t distribution (df = " + r.df + ") - rejection region shaded";
-  el("d1h").textContent = "chi-square distribution (df = " + r.df + ") - rejection region shaded";
-  el("d2h").textContent = "standard normal - rejection region shaded";
-  const g0 = geom("d0", 200, 250), g1 = geom("d1", 200, 250), g2 = geom("d2", 200, 250);
-  drawDist(fitCanvas(g0.cv, g0.w, g0.h), g0.w, g0.h, d0);
-  drawDist(fitCanvas(g1.cv, g1.w, g1.h), g1.w, g1.h, d1);
-  drawDist(fitCanvas(g2.cv, g2.w, g2.h), g2.w, g2.h, d2);
-  window.__charts = [["ci", ci[0]], ["ci", ci[1]], ["ci", ci[2]], ["d", d0], ["d", d1], ["d", d2]];
+  if (lastTs) {
+    const r = lastTs;
+    const spec = {
+      lo: r.ci[0], est: r.diff, hi: r.ci[1], ref: 0, refLabel: "0 = no difference"
+    };
+    el("ci3h").textContent = "Difference mu1 - mu2 (" + Math.round((1 - r.alpha) * 100) + "% CI)";
+    const g = geom("ci3", 170, 215);
+    drawCI(fitCanvas(g.cv, g.w, g.h), g.w, g.h, spec);
+    charts.push({ kind: "ci", spec: spec, titleId: "ci3h" });
+  }
+
+  if (lastAn) {
+    const r = lastAn;
+    const spec = {
+      kind: "f", df1: r.df1, df2: r.df2, alt: "greater", crits: [r.crit], stat: r.F,
+      critLabel: "critical F = " + fmt(r.crit, 3)
+    };
+    el("d3h").textContent = "F distribution (df = " + r.df1 + ", " + r.df2 + ") - rejection region shaded";
+    const g = geom("d3", 200, 250);
+    drawDist(fitCanvas(g.cv, g.w, g.h), g.w, g.h, spec);
+    charts.push({ kind: "d", spec: spec, titleId: "d3h" });
+  }
+
+  window.__charts = charts;
 }
 
 /* --------------------------------------------------------------- exports */
@@ -870,11 +1293,11 @@ function downloadPNG(cv, name) {
   }, "image/png");
 }
 
-function resultLines(r) {
+function resultLinesOne(r) {
   const cfg = r.cfg, s02 = cfg.sigma0 * cfg.sigma0;
   const sym = { greater: ">", less: "<", "two-sided": "!=" };
   const L = [];
-  L.push("Statistical Inference Calculator - results");
+  L.push("ONE SAMPLE: MEAN, VARIANCE, PROPORTION");
   L.push("");
   L.push("Sample        n = " + r.n + "     min = " + fmt(r.min, 1) + "     max = " + fmt(r.max, 1));
   L.push("Mean          x-bar = " + fmt(r.mean) + "     s = " + fmt(r.sd) +
@@ -909,20 +1332,98 @@ function resultLines(r) {
          "   -> " + (r.zReject ? "REJECT H0" : "FAIL TO REJECT H0"));
   L.push("");
   L.push("CONCLUSION");
-  const concl = el("concl").textContent;
-  let line = "  ";
-  for (const word of concl.split(/\s+/)) {
-    if ((line + word).length > 96) { L.push(line); line = "  "; }
-    line += word + " ";
-  }
-  if (line.trim()) L.push(line);
+  L.push(wrapText("  ", el("concl").textContent, 96));
   return L;
 }
 
+function resultLinesTwoSample(r) {
+  const c = r.c;
+  const sym = { greater: ">", less: "<", "two-sided": "!=" };
+  const L = [];
+  L.push("TWO SAMPLES: DIFFERENCE BETWEEN TWO MEANS");
+  L.push("");
+  L.push("Sample 1      n1 = " + c.n1 + "   x-bar 1 = " + fmt(c.x1, 2) + "   " +
+         (c.known ? "sigma1" : "s1") + " = " + fmt(c.s1, 3));
+  L.push("Sample 2      n2 = " + c.n2 + "   x-bar 2 = " + fmt(c.x2, 2) + "   " +
+         (c.known ? "sigma2" : "s2") + " = " + fmt(c.s2, 3));
+  L.push("Rule          " + r.rule);
+  if (!c.known) L.push("s1 / s2       " + fmt(r.ratio, 3));
+  if (r.pooled) L.push("Pooled s^2    " + fmt(r.sp2));
+  L.push("");
+  L.push("  H0: mu1 = mu2    H1: mu1 " + sym[c.alt] + " mu2    alpha = " + fmt(r.alpha, 3));
+  L.push("  Test value    " + (r.method === "z" ? "z" : "t") + " = " + fmt(r.stat, 4) +
+         "   se = " + fmt(r.se) +
+         "   df = " + (r.df === null ? "-" : r.df));
+  L.push("  Critical      " + (c.alt === "two-sided" ? "+-" : "") + fmt(r.crit, 4) +
+         "   p = " + pfull(r.p) +
+         "   -> " + (r.reject ? "REJECT H0" : "FAIL TO REJECT H0"));
+  L.push("  CI (" + Math.round((1 - r.alpha) * 100) + "%) for mu1 - mu2   [ " +
+         fmt(r.ci[0]) + " , " + fmt(r.ci[1]) + " ]");
+  return L;
+}
+
+function resultLinesAnova(r) {
+  const L = [];
+  L.push("ONE-WAY ANOVA");
+  L.push("");
+  L.push("Groups        k = " + r.k + "   N = " + r.N +
+         "   grand mean = " + fmt(r.gm, 3) + "   alpha = " + fmt(r.alpha, 3));
+  for (let i = 0; i < r.k; i++) {
+    L.push("  Group " + (i + 1) + "     n = " + r.ns[i] + "   total = " + fmt(r.sums[i], 2) +
+           "   mean = " + fmt(r.means[i], 3));
+  }
+  L.push("");
+  L.push("ANOVA TABLE");
+  L.push("  Source                 SS          df     MS          F        p");
+  L.push("  Between treatments     " + pad(fmt(r.sstr, 3), 11) + pad(String(r.df1), 7) +
+         pad(fmt(r.mstr, 3), 12) + pad(fmt(r.F, 3), 9) + pfull(r.p));
+  L.push("  Error (within)         " + pad(fmt(r.sse, 3), 11) + pad(String(r.df2), 7) +
+         pad(fmt(r.mse, 3), 12));
+  L.push("  Total                  " + pad(fmt(r.sst, 3), 11) + pad(String(r.N - 1), 7));
+  L.push("");
+  L.push("  Critical F(" + fmt(r.alpha, 3) + ")(" + r.df1 + ", " + r.df2 + ") = " + fmt(r.crit, 3) +
+         "   -> " + (r.reject ? "REJECT H0 (at least one mean differs)"
+                             : "FAIL TO REJECT H0 (no evidence the means differ)"));
+  return L;
+}
+
+function pad(s, n) {
+  s = String(s);
+  while (s.length < n) s += " ";
+  return s;
+}
+
+function wrapText(indent, text, width) {
+  const out = [];
+  let line = indent;
+  for (const word of String(text).split(/\s+/)) {
+    if ((line + word).length > width) { out.push(line); line = indent; }
+    line += word + " ";
+  }
+  if (line.trim()) out.push(line);
+  return out.join("\n");
+}
+
 function buildResults() {
-  const lines = resultLines(last);
+  const lines = [];
+  lines.push("Statistical Inference Calculator - results");
+  lines.push("");
+  if (last) lines.push.apply(lines, resultLinesOne(last));
+  if (lastTs) {
+    if (last) { lines.push(""); lines.push("----------------------------------------"); lines.push(""); }
+    lines.push.apply(lines, resultLinesTwoSample(lastTs));
+  }
+  if (lastAn) {
+    if (last || lastTs) { lines.push(""); lines.push("----------------------------------------"); lines.push(""); }
+    lines.push.apply(lines, resultLinesAnova(lastAn));
+  }
+
   const W = 1000, lh = 24, head = 74, foot = 40;
-  const H = head + lines.length * lh + foot;
+  const flat = [];
+  for (const ln of lines) {
+    for (const part of String(ln).split("\n")) flat.push(part);
+  }
+  const H = head + flat.length * lh + foot;
   const o = offscreen(W, H), ctx = o.ctx;
   ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, 56);
   ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 20px 'Segoe UI', Arial, sans-serif";
@@ -930,10 +1431,10 @@ function buildResults() {
   ctx.fillText("Statistical Inference Calculator", 30, 29);
   ctx.font = "12px 'Segoe UI', Arial, sans-serif";
   ctx.fillStyle = "#7FB3D5";
-  ctx.fillText("one sample: mean, variance, proportion", 350, 30);
+  ctx.fillText("one sample, two samples, one-way ANOVA", 350, 30);
   let y = head + 8;
-  for (const ln of lines) {
-    const bold = /^[A-Z ]{6,}$/.test(ln.trim());
+  for (const ln of flat) {
+    const bold = /^[A-Z][A-Z \-]{5,}$/.test(ln.trim());
     ctx.font = (bold ? "bold " : "") + "15px 'Consolas','Menlo',monospace";
     ctx.fillStyle = bold ? NAVY : INK;
     ctx.fillText(ln, 30, y);
@@ -941,24 +1442,23 @@ function buildResults() {
   }
   ctx.font = "11.5px 'Segoe UI', Arial, sans-serif";
   ctx.fillStyle = GREY;
-  ctx.fillText("alpha = " + fmt(last.cfg.alpha, 3) + "   n = " + last.n +
+  ctx.fillText("alpha = " + (last ? fmt(last.cfg.alpha, 3) : "-") +
+               "   n = " + (last ? last.n : "-") +
                "   generated " + new Date().toLocaleString(), 30, H - 18);
   return o.cv;
 }
 
 function saveResults() {
-  if (!last) { showError("Compute the results first."); return; }
+  if (!last && !lastTs && !lastAn) { showError("Compute the results first."); return; }
   downloadPNG(buildResults(), "statistics-results.png");
 }
 
 function buildFigures() {
   const items = [];
   const specs = window.__charts || [];
-  const titles = [el("ci0h").textContent, el("ci1h").textContent, el("ci2h").textContent,
-                  el("d0h").textContent, el("d1h").textContent, el("d2h").textContent];
-  for (let i = 0; i < specs.length; i++) {
-    items.push({ kind: specs[i][0], spec: specs[i][1], title: titles[i],
-                 h: specs[i][0] === "ci" ? 170 : 200 });
+  for (const s of specs) {
+    const t = el(s.titleId);
+    items.push({ kind: s.kind, spec: s.spec, title: t ? t.textContent : "", h: s.kind === "ci" ? 170 : 200 });
   }
   const W = 940, gap = 22, barH = 30;
   let H = 56 + 16;
@@ -973,7 +1473,7 @@ function buildFigures() {
     ctx.fillStyle = BLUE;
     ctx.font = "bold 12px 'Segoe UI', Arial, sans-serif";
     ctx.textBaseline = "middle"; ctx.textAlign = "left";
-    ctx.fillText(it.title.toUpperCase(), 40, y + 14);
+    ctx.fillText(String(it.title).toUpperCase(), 40, y + 14);
     ctx.save();
     ctx.translate(20, y + barH);
     if (it.kind === "ci") drawCI(ctx, W - 40, it.h, it.spec);
@@ -987,7 +1487,7 @@ function buildFigures() {
 }
 
 function saveFigures() {
-  if (!last) { showError("Compute the results first."); return; }
+  if (!last && !lastTs && !lastAn) { showError("Compute the results first."); return; }
   downloadPNG(buildFigures(), "statistics-figures.png");
 }
 
@@ -996,15 +1496,30 @@ function clearAll() {
   el("data").value = "";
   el("count").textContent = "0 values";
   showError("");
-  ["sumBody", "ciBody", "testBody"].forEach(function (id) { el(id).innerHTML = ""; });
-  el("concl").textContent = "";
-  el("nLead").textContent = "0";
+  clearOneSample();
   last = null;
-  for (let i = 0; i < 3; i++) {
-    const a = geom("ci" + i, 170, 215), b = geom("d" + i, 200, 250);
-    fitCanvas(a.cv, a.w, a.h);
-    fitCanvas(b.cv, b.w, b.h);
-  }
+  drawAll();
+}
+
+function syncSdLabels() {
+  const known = el("tsKnown").value === "known";
+  el("s1lab").textContent = known ? "sigma1" : "s1";
+  el("s2lab").textContent = known ? "sigma2" : "s2";
+}
+
+function loadTsExample() {
+  el("tsKnown").value = TS_EXAMPLE.known;
+  el("tsAlt").value = TS_EXAMPLE.alt;
+  el("n1").value = TS_EXAMPLE.n1; el("x1").value = TS_EXAMPLE.x1; el("s1").value = TS_EXAMPLE.s1;
+  el("n2").value = TS_EXAMPLE.n2; el("x2").value = TS_EXAMPLE.x2; el("s2").value = TS_EXAMPLE.s2;
+  syncSdLabels();
+}
+
+function clearTs() {
+  ["n1", "x1", "s1", "n2", "x2", "s2"].forEach(function (id) { el(id).value = ""; });
+  showError2("");
+  lastTs = null;
+  clearTwoSample();
 }
 
 el("btnGo").addEventListener("click", function () { run(false); });
@@ -1013,27 +1528,50 @@ el("btnClear").addEventListener("click", clearAll);
 el("btnRes").addEventListener("click", saveResults);
 el("btnFig").addEventListener("click", saveFigures);
 el("btnPrint").addEventListener("click", function () { window.print(); });
-function syncPrintData() { el("dataPrint").textContent = el("data").value.trim(); }
+
+el("btnTsExample").addEventListener("click", function () { loadTsExample(); run(false); });
+el("btnTsClear").addEventListener("click", function () { clearTs(); drawAll(); });
+el("btnAnExample").addEventListener("click", function () { el("anova").value = AN_EXAMPLE; run(false); });
+el("btnAnClear").addEventListener("click", function () {
+  el("anova").value = "";
+  el("acount").textContent = "0 groups";
+  showError3("");
+  lastAn = null;
+  clearAnova();
+  drawAll();
+});
+
+function syncPrintData() {
+  el("dataPrint").textContent = el("data").value.trim();
+  el("anovaPrint").textContent = el("anova").value.trim();
+}
 window.addEventListener("beforeprint", syncPrintData);
 
 let timer = null;
-el("data").addEventListener("input", function () {
-  clearTimeout(timer);
-  timer = setTimeout(function () { run(true); }, 260);
-});
-["alpha", "mu0", "sigma0", "p0", "ruleThr"].forEach(function (id) {
-  el(id).addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(function () { run(true); }, 320); });
-});
-["ruleOp", "meanAlt", "varAlt", "propAlt"].forEach(function (id) {
-  el(id).addEventListener("change", function () { run(true); });
+function schedule(ms) {
+  return function () { clearTimeout(timer); timer = setTimeout(function () { run(true); }, ms); };
+}
+
+el("data").addEventListener("input", schedule(260));
+el("anova").addEventListener("input", schedule(320));
+["alpha", "mu0", "sigma0", "p0", "ruleThr", "n1", "x1", "s1", "n2", "x2", "s2"]
+  .forEach(function (id) { el(id).addEventListener("input", schedule(320)); });
+["ruleOp", "meanAlt", "varAlt", "propAlt", "tsKnown", "tsAlt"].forEach(function (id) {
+  el(id).addEventListener("change", function () {
+    if (id === "tsKnown") syncSdLabels();
+    run(true);
+  });
 });
 document.addEventListener("keydown", function (e) {
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(false); }
 });
-window.addEventListener("resize", function () { if (last) drawAll(last); });
+window.addEventListener("resize", function () { drawAll(); });
 
 el("data").value = EXAMPLE;
+el("anova").value = AN_EXAMPLE;
+syncSdLabels();
 run(true);
+
 </script>
 </body>
 </html>
