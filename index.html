@@ -39,6 +39,10 @@ textarea{
   border:1px solid var(--line); border-radius:6px; background:#FBFCFD;
 }
 textarea:focus,input:focus,select:focus{outline:2px solid var(--sky); outline-offset:1px}
+.anbox{display:grid; gap:8px}
+.anbox .fld{display:grid; gap:3px}
+.anbox label{font-size:11px; font-weight:700; letter-spacing:.7px; text-transform:uppercase; color:var(--blue)}
+.anbox textarea{min-height:76px}
 input[type=text],input[type=number],select{
   width:100%; padding:6px 8px; font-size:13px; color:var(--ink);
   border:1px solid var(--line); border-radius:6px; background:#fff; font-family:inherit;
@@ -122,6 +126,7 @@ section.card > .lead{font-size:12.5px; color:var(--grey); margin:-4px 0 10px}
   .badge{margin-top:2px}
   .card + .card{margin-top:8px}
   textarea{display:none}
+  .anbox label{display:none}
   .dataprint{display:block; font-family:ui-monospace,Consolas,monospace; font-size:11px;
     line-height:1.5; white-space:pre-wrap; border:1px solid #ccc; border-radius:4px;
     padding:7px 9px; color:var(--ink)}
@@ -247,14 +252,22 @@ section.card > .lead{font-size:12.5px; color:var(--grey); margin:-4px 0 10px}
 
     <section class="card">
       <h2>4 &middot; One-way ANOVA</h2>
-      <textarea id="anova" spellcheck="false" placeholder="One group per line, values separated by commas or spaces"></textarea>
+      <div class="anbox">
+        <div class="fld"><label for="anova1">Data 1</label>
+          <textarea id="anova1" spellcheck="false" placeholder="Values separated by commas or spaces"></textarea></div>
+        <div class="fld"><label for="anova2">Data 2</label>
+          <textarea id="anova2" spellcheck="false" placeholder="Values separated by commas or spaces"></textarea></div>
+        <div class="fld"><label for="anova3">Data 3</label>
+          <textarea id="anova3" spellcheck="false" placeholder="Values separated by commas or spaces"></textarea></div>
+      </div>
       <div id="anovaPrint" class="dataprint"></div>
       <div class="badge" id="acount">0 groups</div>
+      <div class="mini" id="anNote" style="margin-top:4px"></div>
       <div class="row" style="margin-top:9px">
         <button id="btnAnExample">Lecture example</button>
         <button id="btnAnClear">Clear</button>
       </div>
-      <div class="mini" style="margin-top:2px">One group per line. Every group needs at least 2 values. alpha comes from Settings.</div>
+      <div class="mini" style="margin-top:2px">One group per box, values separated by commas or spaces. Fill at least two boxes; every group needs at least 2 values. alpha comes from Settings.</div>
       <div class="err" id="err3"></div>
     </section>
   </div>
@@ -972,6 +985,9 @@ function analyseTwoSample(c, alpha) {
 }
 
 /* ------------------------------------------------------------------ ANOVA */
+const ANOVA_IDS = ["anova1", "anova2", "anova3"];
+const ANOVA_LABELS = ["Data 1", "Data 2", "Data 3"];
+
 function parseGroups(text) {
   const lines = String(text).split(/\n/).map(function (s) { return s.trim(); })
                     .filter(function (s) { return s.length; });
@@ -982,6 +998,26 @@ function parseGroups(text) {
     if (p.vals.length) groups.push(p.vals);
   }
   return { groups: groups, bad: bad };
+}
+
+function parseAnovaBoxes() {
+  const groups = [], labels = [], bad = [], short = [], empty = [];
+  for (let i = 0; i < ANOVA_IDS.length; i++) {
+    const box = el(ANOVA_IDS[i]);
+    const p = parseNumbers(box ? box.value : "");
+    if (p.bad.length) bad.push(ANOVA_LABELS[i] + ": " + p.bad.slice(0, 4).join(", "));
+    if (!p.vals.length) { empty.push(i); continue; }
+    groups.push(p.vals);
+    labels.push(ANOVA_LABELS[i]);
+    if (p.vals.length < 2) {
+      short.push(ANOVA_LABELS[i] + " has " + p.vals.length + " value" + (p.vals.length === 1 ? "" : "s"));
+    }
+  }
+  return { groups: groups, labels: labels, bad: bad, short: short, empty: empty };
+}
+
+function groupName(r, i) {
+  return (r.labels && r.labels[i]) ? r.labels[i] : "Group " + (i + 1);
 }
 
 function analyseAnova(groups, alpha) {
@@ -1072,7 +1108,7 @@ function renderAnova(r) {
   }).join("");
 
   el("anMeans").innerHTML = r.means.map(function (m, i) {
-    return "<tr><td>Group " + (i + 1) + "</td>" +
+    return "<tr><td>" + esc(groupName(r, i)) + "</td>" +
            '<td class="num">' + r.ns[i] + "</td>" +
            '<td class="num">' + fmt(r.sums[i], 2) + "</td>" +
            '<td class="num">' + fmt(m, 3) + "</td></tr>";
@@ -1105,6 +1141,7 @@ function clearAnova() {
   el("anBody").innerHTML = "";
   el("anMeans").innerHTML = "";
   el("anConcl").textContent = "";
+  el("anNote").textContent = "";
   el("anLead").textContent = "Comparing k population means.";
   el("d3h").textContent = "F distribution";
   clearCanvas("d3", 200, 250);
@@ -1163,19 +1200,34 @@ function runTwoSample(quiet) {
 function runAnova(quiet) {
   try {
     const alpha = readAlpha();
-    const p = parseGroups(el("anova").value);
-    if (p.bad.length) {
-      throw new Error("These entries are not numbers: " + p.bad.slice(0, 3).join(" | ") + ".");
-    }
+    const p = parseAnovaBoxes();
     el("acount").textContent = p.groups.length + (p.groups.length === 1 ? " group" : " groups");
-    if (!p.groups.length) throw new Error("The ANOVA box is empty. Put one group per line.");
+    if (p.bad.length) {
+      throw new Error("These entries are not numbers: " + p.bad.join(" | ") + ".");
+    }
+    if (!p.groups.length) {
+      throw new Error("All three data boxes are empty. Put one group's values in Data 1 and another group's in Data 2.");
+    }
+    if (p.short.length) {
+      throw new Error(p.short.join(" and ") + ". Every group needs at least 2 values.");
+    }
+    if (p.groups.length < 2) {
+      throw new Error("Only one data box has values. Fill at least two of Data 1, Data 2 and Data 3.");
+    }
     const r = analyseAnova(p.groups, alpha);
+    r.labels = p.labels;
+    r.emptyLabels = p.empty.map(function (i) { return ANOVA_LABELS[i]; });
     lastAn = r;
     showError3("");
     renderAnova(r);
+    el("anNote").textContent = r.emptyLabels.length
+      ? "Using " + r.labels.join(" and ") + ". " + r.emptyLabels.join(" and ") +
+        (r.emptyLabels.length === 1 ? " is" : " are") + " empty."
+      : "";
   } catch (e) {
     lastAn = null;
-    el("acount").textContent = parseGroups(el("anova").value).groups.length + " groups";
+    const nG = parseAnovaBoxes().groups.length;
+    el("acount").textContent = nG + (nG === 1 ? " group" : " groups");
     clearAnova();
     if (!quiet) showError3(e.message);
   }
@@ -1369,7 +1421,7 @@ function resultLinesAnova(r) {
   L.push("Groups        k = " + r.k + "   N = " + r.N +
          "   grand mean = " + fmt(r.gm, 3) + "   alpha = " + fmt(r.alpha, 3));
   for (let i = 0; i < r.k; i++) {
-    L.push("  Group " + (i + 1) + "     n = " + r.ns[i] + "   total = " + fmt(r.sums[i], 2) +
+    L.push("  " + pad(groupName(r, i), 9) + " n = " + r.ns[i] + "   total = " + fmt(r.sums[i], 2) +
            "   mean = " + fmt(r.means[i], 3));
   }
   L.push("");
@@ -1507,6 +1559,11 @@ function syncSdLabels() {
   el("s2lab").textContent = known ? "sigma2" : "s2";
 }
 
+function loadAnExample() {
+  const lines = String(AN_EXAMPLE).split("\n");
+  ANOVA_IDS.forEach(function (id, i) { el(id).value = lines[i] || ""; });
+}
+
 function loadTsExample() {
   el("tsKnown").value = TS_EXAMPLE.known;
   el("tsAlt").value = TS_EXAMPLE.alt;
@@ -1531,9 +1588,9 @@ el("btnPrint").addEventListener("click", function () { window.print(); });
 
 el("btnTsExample").addEventListener("click", function () { loadTsExample(); run(false); });
 el("btnTsClear").addEventListener("click", function () { clearTs(); drawAll(); });
-el("btnAnExample").addEventListener("click", function () { el("anova").value = AN_EXAMPLE; run(false); });
+el("btnAnExample").addEventListener("click", function () { loadAnExample(); run(false); });
 el("btnAnClear").addEventListener("click", function () {
-  el("anova").value = "";
+  ANOVA_IDS.forEach(function (id) { el(id).value = ""; });
   el("acount").textContent = "0 groups";
   showError3("");
   lastAn = null;
@@ -1543,7 +1600,10 @@ el("btnAnClear").addEventListener("click", function () {
 
 function syncPrintData() {
   el("dataPrint").textContent = el("data").value.trim();
-  el("anovaPrint").textContent = el("anova").value.trim();
+  el("anovaPrint").textContent = ANOVA_IDS.map(function (id, i) {
+    const t = el(id).value.trim();
+    return ANOVA_LABELS[i] + ": " + (t ? t.replace(/\n+/g, ", ") : "(empty)");
+  }).join("\n");
 }
 window.addEventListener("beforeprint", syncPrintData);
 
@@ -1553,7 +1613,7 @@ function schedule(ms) {
 }
 
 el("data").addEventListener("input", schedule(260));
-el("anova").addEventListener("input", schedule(320));
+ANOVA_IDS.forEach(function (id) { el(id).addEventListener("input", schedule(320)); });
 ["alpha", "mu0", "sigma0", "p0", "ruleThr", "n1", "x1", "s1", "n2", "x2", "s2"]
   .forEach(function (id) { el(id).addEventListener("input", schedule(320)); });
 ["ruleOp", "meanAlt", "varAlt", "propAlt", "tsKnown", "tsAlt"].forEach(function (id) {
@@ -1568,7 +1628,7 @@ document.addEventListener("keydown", function (e) {
 window.addEventListener("resize", function () { drawAll(); });
 
 el("data").value = EXAMPLE;
-el("anova").value = AN_EXAMPLE;
+loadAnExample();
 syncSdLabels();
 run(true);
 
