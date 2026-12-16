@@ -39,10 +39,12 @@ textarea{
   border:1px solid var(--line); border-radius:6px; background:#FBFCFD;
 }
 textarea:focus,input:focus,select:focus{outline:2px solid var(--sky); outline-offset:1px}
-.anbox{display:grid; gap:8px}
+.anbox{display:grid; gap:10px}
+.angroup{border:1px solid var(--line); border-radius:6px; padding:9px 10px 3px; background:#FBFCFD}
+.angroup h3{font-size:11px; font-weight:700; letter-spacing:.7px; text-transform:uppercase; color:var(--blue); margin:0 0 7px}
+.angroup .row{margin-bottom:6px}
 .anbox .fld{display:grid; gap:3px}
 .anbox label{font-size:11px; font-weight:700; letter-spacing:.7px; text-transform:uppercase; color:var(--blue)}
-.anbox textarea{min-height:76px}
 input[type=text],input[type=number],select{
   width:100%; padding:6px 8px; font-size:13px; color:var(--ink);
   border:1px solid var(--line); border-radius:6px; background:#fff; font-family:inherit;
@@ -127,6 +129,9 @@ section.card > .lead{font-size:12.5px; color:var(--grey); margin:-4px 0 10px}
   .card + .card{margin-top:8px}
   textarea{display:none}
   .anbox label{display:none}
+  .anbox input{display:none}
+  .angroup{border:none; padding:0}
+  .angroup h3{display:none}
   .dataprint{display:block; font-family:ui-monospace,Consolas,monospace; font-size:11px;
     line-height:1.5; white-space:pre-wrap; border:1px solid #ccc; border-radius:4px;
     padding:7px 9px; color:var(--ink)}
@@ -151,10 +156,21 @@ section.card > .lead{font-size:12.5px; color:var(--grey); margin:-4px 0 10px}
 <div class="wrap">
   <div>
     <section class="card">
-      <h2>1 &middot; Data</h2>
-      <textarea id="data" spellcheck="false" placeholder="One value per line, or separated by commas"></textarea>
+      <h2>1 &middot; Summary statistics</h2>
+      <div class="row">
+        <div class="fld"><label for="nObs">Sample size n</label>
+          <input type="text" id="nObs" value="40"></div>
+        <div class="fld"><label for="meanObs">Mean x&#772;</label>
+          <input type="text" id="meanObs" value="35.04"></div>
+      </div>
+      <div class="row">
+        <div class="fld"><label for="sdObs">Standard deviation s</label>
+          <input type="text" id="sdObs" value="6.4208"></div>
+        <div class="fld"><label for="kObs">Successes k (count)</label>
+          <input type="text" id="kObs" value="10"></div>
+      </div>
       <div id="dataPrint" class="dataprint"></div>
-      <div class="badge" id="count">0 values</div>
+      <div class="mini" style="margin-top:4px">No data set is entered anywhere: every interval and test below is computed from these four numbers.</div>
       <div class="row" style="margin-top:9px">
         <button id="btnExample">Load example</button>
         <button id="btnClear">Clear</button>
@@ -174,17 +190,6 @@ section.card > .lead{font-size:12.5px; color:var(--grey); margin:-4px 0 10px}
           <input type="text" id="sigma0" value="8"></div>
         <div class="fld"><label for="p0">Hypothesised proportion p0</label>
           <input type="text" id="p0" value="0.5"></div>
-      </div>
-      <div class="row">
-        <div class="fld"><label for="ruleOp">Success rule</label>
-          <select id="ruleOp">
-            <option value="&lt;=">&lt;=</option>
-            <option value="&lt;">&lt;</option>
-            <option value="&gt;=">&gt;=</option>
-            <option value="&gt;">&gt;</option>
-          </select></div>
-        <div class="fld"><label for="ruleThr">Success cut-off</label>
-          <input type="text" id="ruleThr" value="30"></div>
       </div>
       <div class="row">
         <div class="fld"><label for="meanAlt">H1 for the mean</label>
@@ -253,12 +258,30 @@ section.card > .lead{font-size:12.5px; color:var(--grey); margin:-4px 0 10px}
     <section class="card">
       <h2>4 &middot; One-way ANOVA</h2>
       <div class="anbox">
-        <div class="fld"><label for="anova1">Data 1</label>
-          <textarea id="anova1" spellcheck="false" placeholder="Values separated by commas or spaces"></textarea></div>
-        <div class="fld"><label for="anova2">Data 2</label>
-          <textarea id="anova2" spellcheck="false" placeholder="Values separated by commas or spaces"></textarea></div>
-        <div class="fld"><label for="anova3">Data 3</label>
-          <textarea id="anova3" spellcheck="false" placeholder="Values separated by commas or spaces"></textarea></div>
+        <div class="angroup">
+          <h3>Group 1</h3>
+          <div class="row three">
+            <div class="fld"><label for="an1n">n</label><input type="text" id="an1n" value="7"></div>
+            <div class="fld"><label for="an1m">Mean</label><input type="text" id="an1m" value="75.7143"></div>
+            <div class="fld"><label for="an1s">s</label><input type="text" id="an1s" value="17.6325"></div>
+          </div>
+        </div>
+        <div class="angroup">
+          <h3>Group 2</h3>
+          <div class="row three">
+            <div class="fld"><label for="an2n">n</label><input type="text" id="an2n" value="9"></div>
+            <div class="fld"><label for="an2m">Mean</label><input type="text" id="an2m" value="67.1111"></div>
+            <div class="fld"><label for="an2s">s</label><input type="text" id="an2s" value="10.9481"></div>
+          </div>
+        </div>
+        <div class="angroup">
+          <h3>Group 3</h3>
+          <div class="row three">
+            <div class="fld"><label for="an3n">n</label><input type="text" id="an3n" value="8"></div>
+            <div class="fld"><label for="an3m">Mean</label><input type="text" id="an3m" value="53.5000"></div>
+            <div class="fld"><label for="an3s">s</label><input type="text" id="an3s" value="8.9602"></div>
+          </div>
+        </div>
       </div>
       <div id="anovaPrint" class="dataprint"></div>
       <div class="badge" id="acount">0 groups</div>
@@ -267,7 +290,7 @@ section.card > .lead{font-size:12.5px; color:var(--grey); margin:-4px 0 10px}
         <button id="btnAnExample">Lecture example</button>
         <button id="btnAnClear">Clear</button>
       </div>
-      <div class="mini" style="margin-top:2px">One group per box, values separated by commas or spaces. Fill at least two boxes; every group needs at least 2 values. alpha comes from Settings.</div>
+      <div class="mini" style="margin-top:2px">One row per group: its size n, its mean and its standard deviation s. Fill at least two groups; every group needs n &ge; 2 and s &gt; 0. alpha comes from Settings.</div>
       <div class="err" id="err3"></div>
     </section>
   </div>
@@ -323,7 +346,7 @@ section.card > .lead{font-size:12.5px; color:var(--grey); margin:-4px 0 10px}
       <div class="scrollhint">Scroll the table sideways to see every column.</div>
       <div class="sub3">Group summaries</div>
       <div class="tw"><table>
-        <thead><tr><th>Group</th><th class="num">n</th><th class="num">Total</th><th class="num">Mean</th></tr></thead>
+        <thead><tr><th>Group</th><th class="num">n</th><th class="num">Mean</th><th class="num">s</th></tr></thead>
         <tbody id="anMeans"></tbody></table></div>
       <div class="chartbox"><h3 id="d3h">F distribution</h3><canvas id="d3" width="900" height="200"></canvas></div>
       <div class="note" id="anConcl"></div>
@@ -481,15 +504,6 @@ function fPpf(p, d1, d2) {
 }
 
 /* ------------------------------------------------------------------ input */
-function parseNumbers(text) {
-  const raw = text.replace(/[,;\t]/g, " ").split(/\s+/).filter(s => s.length);
-  const vals = [], bad = [];
-  for (const tok of raw) {
-    const v = Number(tok);
-    if (tok !== "" && Number.isFinite(v)) vals.push(v); else bad.push(tok);
-  }
-  return { vals, bad };
-}
 function numOr(id, name, dflt) {
   const el = document.getElementById(id);
   const t = (el.value || "").trim();
@@ -513,19 +527,17 @@ function tailP(stat, cdf, sf, alt) {
 }
 
 /* --------------------------------------------------------------- analysis */
-function analyse(vals, cfg) {
-  const n = vals.length;
-  if (n < 3) throw new Error("At least 3 observations are needed.");
+function analyse(s, cfg) {
+  const n = s.n;
+  if (!(n >= 3)) throw new Error("The sample size n must be at least 3.");
   const alpha = cfg.alpha;
   if (!(alpha > 0 && alpha < 1)) throw new Error("The significance level alpha must be between 0 and 1.");
+  if (!(s.sd > 0)) throw new Error("The standard deviation s must be greater than 0.");
+  if (!(s.k >= 0 && s.k <= n)) throw new Error("The number of successes k must be between 0 and n.");
 
-  let sum = 0;
-  for (const v of vals) sum += v;
-  const mean = sum / n;
-  let ss = 0;
-  for (const v of vals) ss += (v - mean) * (v - mean);
-  const variance = ss / (n - 1);
-  const sd = Math.sqrt(variance);
+  const mean = s.mean;
+  const variance = s.sd * s.sd;
+  const sd = s.sd;
   const se = Math.sqrt(variance / n);
   const df = n - 1;
 
@@ -538,12 +550,7 @@ function analyse(vals, cfg) {
   const chiHiQ = chi2Ppf(1 - alpha / 2, df);
   const ciVar = [(n - 1) * variance / chiHiQ, (n - 1) * variance / chiLoQ];
 
-  const ops = {
-    "<=": v => v <= cfg.ruleThr, "<": v => v < cfg.ruleThr,
-    ">=": v => v >= cfg.ruleThr, ">": v => v > cfg.ruleThr
-  };
-  let k = 0;
-  for (const v of vals) if (ops[cfg.ruleOp](v)) k++;
+  const k = s.k;
   const ph = k / n;
   const seP = Math.sqrt(ph * (1 - ph) / n);
   const zc = normPpf(1 - alpha / 2);
@@ -579,8 +586,7 @@ function analyse(vals, cfg) {
                 : cfg.propAlt === "greater" ? zStat > zCrit : zStat < zCrit;
 
   return {
-    n, mean, variance, sd, se, df, sum: ss,
-    min: Math.min.apply(null, vals), max: Math.max.apply(null, vals),
+    n, mean, variance, sd, se, df,
     ciMean, tcrit, moe, ciVar, chiLoQ, chiHiQ,
     k, ph, seP, zc, ciProp, wilson,
     tStat, tP, tCrit, tReject,
@@ -605,8 +611,7 @@ function renderSummary(r) {
     ["Standard deviation s", fmt(r.sd)],
     ["Variance s&#178;", fmt(r.variance)],
     ["Standard error s/&#8730;n", fmt(r.se)],
-    ["Minimum / maximum", fmt(r.min, 1) + " / " + fmt(r.max, 1)],
-    ["Successes (" + esc(cfg.ruleOp) + " " + esc(cfg.ruleThr) + ")", esc(r.k)],
+    ["Successes k", esc(r.k)],
     ["Proportion p&#770;", fmt(r.ph)],
     ["Degrees of freedom", esc(r.df)]
   ];
@@ -881,19 +886,18 @@ function drawDist(ctx, W, H, s) {
 }
 
 /* ------------------------------------------------------------------- app */
-const EXAMPLE = "34.5 28.2 41.0 36.7 30.4 25.8 44.1 32.9 38.5 29.6 " +
-                "47.2 33.8 27.1 39.9 35.2 31.7 42.6 26.4 37.3 30.9 " +
-                "45.5 34.1 28.9 40.3 32.2 36.0 24.7 43.4 31.1 38.8 " +
-                "29.3 46.1 33.0 27.6 41.7 35.6 30.1 39.4 25.2 44.8";
+const SUMMARY_EXAMPLE = { n: "40", mean: "35.04", sd: "6.4208", k: "10" };
 
 /* Lecture 8, example 1: hotel room rates, New Orleans against Phoenix */
 const TS_EXAMPLE = { known: "known", n1: "50", x1: "88.42", s1: "5.62",
                      n2: "50", x2: "80.61", s2: "4.83", alt: "two-sided" };
 
 /* Lecture 8, example 2: exam scores of the front, middle and back rows */
-const AN_EXAMPLE = "82 83 97 93 55 67 53\n" +
-                   "83 78 68 63 77 54 69 51 61\n" +
-                   "38 59 55 66 45 52 52 61";
+const AN_EXAMPLE = [
+  { n: "7", mean: "75.7143", sd: "17.6325" },
+  { n: "9", mean: "67.1111", sd: "10.9481" },
+  { n: "8", mean: "53.5000", sd: "8.9602" }
+];
 
 let last = null, lastTs = null, lastAn = null;
 
@@ -903,8 +907,6 @@ function readConfig() {
     mu0: numOr("mu0", "The hypothesised mean mu0"),
     sigma0: numOr("sigma0", "The hypothesised standard deviation sigma0"),
     p0: numOr("p0", "The hypothesised proportion p0"),
-    ruleOp: el("ruleOp").value,
-    ruleThr: numOr("ruleThr", "The success cut-off"),
     meanAlt: el("meanAlt").value,
     varAlt: el("varAlt").value,
     propAlt: el("propAlt").value
@@ -985,35 +987,32 @@ function analyseTwoSample(c, alpha) {
 }
 
 /* ------------------------------------------------------------------ ANOVA */
-const ANOVA_IDS = ["anova1", "anova2", "anova3"];
-const ANOVA_LABELS = ["Data 1", "Data 2", "Data 3"];
+const AN_GROUPS = [1, 2, 3];
 
-function parseGroups(text) {
-  const lines = String(text).split(/\n/).map(function (s) { return s.trim(); })
-                    .filter(function (s) { return s.length; });
-  const groups = [], bad = [];
-  for (const ln of lines) {
-    const p = parseNumbers(ln);
-    if (p.bad.length) bad.push(p.bad.join(", "));
-    if (p.vals.length) groups.push(p.vals);
-  }
-  return { groups: groups, bad: bad };
-}
+function anField(i, f) { return el("an" + i + f); }
 
-function parseAnovaBoxes() {
-  const groups = [], labels = [], bad = [], short = [], empty = [];
-  for (let i = 0; i < ANOVA_IDS.length; i++) {
-    const box = el(ANOVA_IDS[i]);
-    const p = parseNumbers(box ? box.value : "");
-    if (p.bad.length) bad.push(ANOVA_LABELS[i] + ": " + p.bad.slice(0, 4).join(", "));
-    if (!p.vals.length) { empty.push(i); continue; }
-    groups.push(p.vals);
-    labels.push(ANOVA_LABELS[i]);
-    if (p.vals.length < 2) {
-      short.push(ANOVA_LABELS[i] + " has " + p.vals.length + " value" + (p.vals.length === 1 ? "" : "s"));
+function readAnovaGroups() {
+  const groups = [], labels = [], empty = [];
+  for (const i of AN_GROUPS) {
+    const nTxt = (anField(i, "n").value || "").trim();
+    const mTxt = (anField(i, "m").value || "").trim();
+    const sTxt = (anField(i, "s").value || "").trim();
+    if (!nTxt && !mTxt && !sTxt) { empty.push(i); continue; }
+    if (!nTxt || !mTxt || !sTxt) {
+      throw new Error("Group " + i + " is only partly filled. Enter its n, mean and s together, or leave all three empty.");
     }
+    const n = Number(nTxt), mean = Number(mTxt), sd = Number(sTxt);
+    if (!Number.isFinite(n) || !Number.isFinite(mean) || !Number.isFinite(sd)) {
+      throw new Error("Group " + i + " has an entry that is not a number. Use digits, a decimal point and a minus sign only.");
+    }
+    if (!Number.isInteger(n) || n < 2) {
+      throw new Error("Group " + i + ": n must be a whole number of at least 2.");
+    }
+    if (!(sd > 0)) throw new Error("Group " + i + ": the standard deviation s must be greater than 0.");
+    groups.push({ n: n, mean: mean, sd: sd });
+    labels.push("Group " + i);
   }
-  return { groups: groups, labels: labels, bad: bad, short: short, empty: empty };
+  return { groups: groups, labels: labels, empty: empty };
 }
 
 function groupName(r, i) {
@@ -1022,35 +1021,27 @@ function groupName(r, i) {
 
 function analyseAnova(groups, alpha) {
   const k = groups.length;
-  if (k < 2) throw new Error("At least 2 groups are needed, one group per line.");
-  for (let i = 0; i < k; i++) {
-    if (groups[i].length < 2) {
-      throw new Error("Group " + (i + 1) + " has " + groups[i].length +
-        " value(s). Every group needs at least 2 values.");
-    }
-  }
-  const ns = groups.map(function (g) { return g.length; });
+  if (k < 2) throw new Error("At least 2 groups are needed.");
+  const ns = groups.map(function (g) { return g.n; });
+  const means = groups.map(function (g) { return g.mean; });
   const N = ns.reduce(function (a, b) { return a + b; }, 0);
-  const sums = groups.map(function (g) {
-    return g.reduce(function (a, b) { return a + b; }, 0);
-  });
+  const sums = groups.map(function (g) { return g.n * g.mean; });
   const total = sums.reduce(function (a, b) { return a + b; }, 0);
   const gm = total / N;
-  let sumsq = 0;
-  for (const g of groups) for (const v of g) sumsq += v * v;
-  const sst = sumsq - total * total / N;
-  let sstr = -total * total / N;
-  for (let i = 0; i < k; i++) sstr += sums[i] * sums[i] / ns[i];
-  const sse = sst - sstr;
+  let sstr = 0, sse = 0;
+  for (const g of groups) {
+    sstr += g.n * (g.mean - gm) * (g.mean - gm);
+    sse += (g.n - 1) * g.sd * g.sd;
+  }
+  const sst = sstr + sse;
   const df1 = k - 1, df2 = N - k;
   const mstr = sstr / df1, mse = sse / df2;
-  if (!(mse > 0)) throw new Error("Every group has the same value inside it, so the within-group variance is 0 and F cannot be computed.");
+  if (!(mse > 0)) throw new Error("Every group has s = 0, so the within-group variance is 0 and F cannot be computed.");
   const F = mstr / mse;
   const p = fSf(F, df1, df2);
   const crit = fPpf(1 - alpha, df1, df2);
   return {
-    groups: groups, ns: ns, sums: sums,
-    means: sums.map(function (s, i) { return s / ns[i]; }),
+    groups: groups, ns: ns, sums: sums, means: means,
     N: N, k: k, total: total, gm: gm,
     sst: sst, sstr: sstr, sse: sse,
     df1: df1, df2: df2, mstr: mstr, mse: mse,
@@ -1107,11 +1098,11 @@ function renderAnova(r) {
            '</td><td class="num">' + row[5] + "</td></tr>";
   }).join("");
 
-  el("anMeans").innerHTML = r.means.map(function (m, i) {
+  el("anMeans").innerHTML = r.groups.map(function (g, i) {
     return "<tr><td>" + esc(groupName(r, i)) + "</td>" +
-           '<td class="num">' + r.ns[i] + "</td>" +
-           '<td class="num">' + fmt(r.sums[i], 2) + "</td>" +
-           '<td class="num">' + fmt(m, 3) + "</td></tr>";
+           '<td class="num">' + g.n + "</td>" +
+           '<td class="num">' + fmt(g.mean, 3) + "</td>" +
+           '<td class="num">' + fmt(g.sd, 3) + "</td></tr>";
   }).join("");
 
   el("anLead").innerHTML = "k = " + r.k + " groups, N = " + r.N +
@@ -1154,22 +1145,26 @@ function clearCanvas(id, hDesk, hMob) {
   ctx.clearRect(0, 0, g.w, g.h);
 }
 
+function readSummaryInputs() {
+  const n = numOr("nObs", "The sample size n");
+  if (!Number.isInteger(n) || n < 3) {
+    throw new Error("The sample size n must be a whole number of at least 3.");
+  }
+  const mean = numOr("meanObs", "The sample mean");
+  const sd = numOr("sdObs", "The sample standard deviation s");
+  if (!(sd > 0)) throw new Error("The sample standard deviation s must be greater than 0.");
+  const k = numOr("kObs", "The number of successes k", 0);
+  if (!Number.isInteger(k) || k < 0 || k > n) {
+    throw new Error("The number of successes k must be a whole number between 0 and n.");
+  }
+  return { n: n, mean: mean, sd: sd, k: k };
+}
+
 function runOneSample(quiet) {
   try {
-    const parsed = parseNumbers(el("data").value);
-    el("count").textContent = parsed.vals.length + (parsed.vals.length === 1 ? " value" : " values");
-    if (parsed.bad.length) {
-      throw new Error("These entries are not numbers: " + parsed.bad.slice(0, 6).join(", ") +
-        (parsed.bad.length > 6 ? " ..." : "") + ". Use digits, a decimal point and a minus sign only.");
-    }
-    if (parsed.vals.length === 0) {
-      throw new Error("The data box is empty. Paste your observations, one value per line or separated by commas.");
-    }
-    if (parsed.vals.length < 3) {
-      throw new Error("Only " + parsed.vals.length + " value(s) read. At least 3 observations are needed.");
-    }
     const cfg = readConfig();
-    const r = analyse(parsed.vals, cfg);
+    const s = readSummaryInputs();
+    const r = analyse(s, cfg);
     last = r;
     showError("");
     renderSummary(r);
@@ -1178,7 +1173,7 @@ function runOneSample(quiet) {
   } catch (e) {
     last = null;
     clearOneSample();
-    if (!quiet || (el("data").value || "").trim().length) showError(e.message);
+    if (!quiet) showError(e.message);
   }
 }
 
@@ -1200,23 +1195,17 @@ function runTwoSample(quiet) {
 function runAnova(quiet) {
   try {
     const alpha = readAlpha();
-    const p = parseAnovaBoxes();
+    const p = readAnovaGroups();
     el("acount").textContent = p.groups.length + (p.groups.length === 1 ? " group" : " groups");
-    if (p.bad.length) {
-      throw new Error("These entries are not numbers: " + p.bad.join(" | ") + ".");
-    }
     if (!p.groups.length) {
-      throw new Error("All three data boxes are empty. Put one group's values in Data 1 and another group's in Data 2.");
-    }
-    if (p.short.length) {
-      throw new Error(p.short.join(" and ") + ". Every group needs at least 2 values.");
+      throw new Error("All three groups are empty. Enter n, mean and s for at least two groups.");
     }
     if (p.groups.length < 2) {
-      throw new Error("Only one data box has values. Fill at least two of Data 1, Data 2 and Data 3.");
+      throw new Error("Only one group is filled. Fill at least two of the three groups.");
     }
     const r = analyseAnova(p.groups, alpha);
     r.labels = p.labels;
-    r.emptyLabels = p.empty.map(function (i) { return ANOVA_LABELS[i]; });
+    r.emptyLabels = p.empty.map(function (i) { return "Group " + i; });
     lastAn = r;
     showError3("");
     renderAnova(r);
@@ -1226,7 +1215,8 @@ function runAnova(quiet) {
       : "";
   } catch (e) {
     lastAn = null;
-    const nG = parseAnovaBoxes().groups.length;
+    let nG = 0;
+    try { nG = readAnovaGroups().groups.length; } catch (x) { nG = 0; }
     el("acount").textContent = nG + (nG === 1 ? " group" : " groups");
     clearAnova();
     if (!quiet) showError3(e.message);
@@ -1351,13 +1341,11 @@ function resultLinesOne(r) {
   const L = [];
   L.push("ONE SAMPLE: MEAN, VARIANCE, PROPORTION");
   L.push("");
-  L.push("Sample        n = " + r.n + "     min = " + fmt(r.min, 1) + "     max = " + fmt(r.max, 1));
-  L.push("Mean          x-bar = " + fmt(r.mean) + "     s = " + fmt(r.sd) +
+  L.push("Sample        n = " + r.n + "     x-bar = " + fmt(r.mean) + "     s = " + fmt(r.sd) +
          "     s^2 = " + fmt(r.variance) + "     se = " + fmt(r.se));
   L.push("Settings      alpha = " + fmt(cfg.alpha, 3) + "   mu0 = " + fmt(cfg.mu0, 1) +
          "   sigma0 = " + fmt(cfg.sigma0, 1) + "   p0 = " + fmt(cfg.p0, 3));
-  L.push("Proportion    successes (" + cfg.ruleOp + " " + cfg.ruleThr + ") = " + r.k +
-         "     p-hat = " + fmt(r.ph));
+  L.push("Proportion    successes k = " + r.k + "     p-hat = " + fmt(r.ph));
   L.push("");
   L.push("CONFIDENCE INTERVALS (" + Math.round((1 - cfg.alpha) * 100) + "%)");
   L.push("  Mean          [ " + fmt(r.ciMean[0]) + " , " + fmt(r.ciMean[1]) + " ]" +
@@ -1421,8 +1409,8 @@ function resultLinesAnova(r) {
   L.push("Groups        k = " + r.k + "   N = " + r.N +
          "   grand mean = " + fmt(r.gm, 3) + "   alpha = " + fmt(r.alpha, 3));
   for (let i = 0; i < r.k; i++) {
-    L.push("  " + pad(groupName(r, i), 9) + " n = " + r.ns[i] + "   total = " + fmt(r.sums[i], 2) +
-           "   mean = " + fmt(r.means[i], 3));
+    L.push("  " + pad(groupName(r, i), 9) + " n = " + r.ns[i] + "   mean = " + fmt(r.means[i], 3) +
+           "   s = " + fmt(r.groups[i].sd, 3));
   }
   L.push("");
   L.push("ANOVA TABLE");
@@ -1545,8 +1533,7 @@ function saveFigures() {
 
 /* ------------------------------------------------------------------ wire */
 function clearAll() {
-  el("data").value = "";
-  el("count").textContent = "0 values";
+  ["nObs", "meanObs", "sdObs", "kObs"].forEach(function (id) { el(id).value = ""; });
   showError("");
   clearOneSample();
   last = null;
@@ -1560,8 +1547,12 @@ function syncSdLabels() {
 }
 
 function loadAnExample() {
-  const lines = String(AN_EXAMPLE).split("\n");
-  ANOVA_IDS.forEach(function (id, i) { el(id).value = lines[i] || ""; });
+  AN_GROUPS.forEach(function (i, idx) {
+    const g = AN_EXAMPLE[idx] || { n: "", mean: "", sd: "" };
+    anField(i, "n").value = g.n;
+    anField(i, "m").value = g.mean;
+    anField(i, "s").value = g.sd;
+  });
 }
 
 function loadTsExample() {
@@ -1580,7 +1571,13 @@ function clearTs() {
 }
 
 el("btnGo").addEventListener("click", function () { run(false); });
-el("btnExample").addEventListener("click", function () { el("data").value = EXAMPLE; run(false); });
+el("btnExample").addEventListener("click", function () {
+  el("nObs").value = SUMMARY_EXAMPLE.n;
+  el("meanObs").value = SUMMARY_EXAMPLE.mean;
+  el("sdObs").value = SUMMARY_EXAMPLE.sd;
+  el("kObs").value = SUMMARY_EXAMPLE.k;
+  run(false);
+});
 el("btnClear").addEventListener("click", clearAll);
 el("btnRes").addEventListener("click", saveResults);
 el("btnFig").addEventListener("click", saveFigures);
@@ -1590,7 +1587,9 @@ el("btnTsExample").addEventListener("click", function () { loadTsExample(); run(
 el("btnTsClear").addEventListener("click", function () { clearTs(); drawAll(); });
 el("btnAnExample").addEventListener("click", function () { loadAnExample(); run(false); });
 el("btnAnClear").addEventListener("click", function () {
-  ANOVA_IDS.forEach(function (id) { el(id).value = ""; });
+  AN_GROUPS.forEach(function (i) {
+    anField(i, "n").value = ""; anField(i, "m").value = ""; anField(i, "s").value = "";
+  });
   el("acount").textContent = "0 groups";
   showError3("");
   lastAn = null;
@@ -1599,10 +1598,17 @@ el("btnAnClear").addEventListener("click", function () {
 });
 
 function syncPrintData() {
-  el("dataPrint").textContent = el("data").value.trim();
-  el("anovaPrint").textContent = ANOVA_IDS.map(function (id, i) {
-    const t = el(id).value.trim();
-    return ANOVA_LABELS[i] + ": " + (t ? t.replace(/\n+/g, ", ") : "(empty)");
+  el("dataPrint").textContent = "Sample: n = " + el("nObs").value.trim() +
+    "   mean = " + el("meanObs").value.trim() +
+    "   s = " + el("sdObs").value.trim() +
+    "   successes k = " + el("kObs").value.trim();
+  el("anovaPrint").textContent = AN_GROUPS.map(function (i) {
+    const n = anField(i, "n").value.trim(),
+          m = anField(i, "m").value.trim(),
+          s = anField(i, "s").value.trim();
+    return "Group " + i + ": " + ((n || m || s)
+      ? "n = " + (n || "-") + ", mean = " + (m || "-") + ", s = " + (s || "-")
+      : "(empty)");
   }).join("\n");
 }
 window.addEventListener("beforeprint", syncPrintData);
@@ -1612,11 +1618,12 @@ function schedule(ms) {
   return function () { clearTimeout(timer); timer = setTimeout(function () { run(true); }, ms); };
 }
 
-el("data").addEventListener("input", schedule(260));
-ANOVA_IDS.forEach(function (id) { el(id).addEventListener("input", schedule(320)); });
-["alpha", "mu0", "sigma0", "p0", "ruleThr", "n1", "x1", "s1", "n2", "x2", "s2"]
+["nObs", "meanObs", "sdObs", "kObs", "alpha", "mu0", "sigma0", "p0", "n1", "x1", "s1", "n2", "x2", "s2"]
   .forEach(function (id) { el(id).addEventListener("input", schedule(320)); });
-["ruleOp", "meanAlt", "varAlt", "propAlt", "tsKnown", "tsAlt"].forEach(function (id) {
+AN_GROUPS.forEach(function (i) {
+  ["n", "m", "s"].forEach(function (f) { anField(i, f).addEventListener("input", schedule(320)); });
+});
+["meanAlt", "varAlt", "propAlt", "tsKnown", "tsAlt"].forEach(function (id) {
   el(id).addEventListener("change", function () {
     if (id === "tsKnown") syncSdLabels();
     run(true);
@@ -1627,7 +1634,10 @@ document.addEventListener("keydown", function (e) {
 });
 window.addEventListener("resize", function () { drawAll(); });
 
-el("data").value = EXAMPLE;
+el("nObs").value = SUMMARY_EXAMPLE.n;
+el("meanObs").value = SUMMARY_EXAMPLE.mean;
+el("sdObs").value = SUMMARY_EXAMPLE.sd;
+el("kObs").value = SUMMARY_EXAMPLE.k;
 loadAnExample();
 syncSdLabels();
 run(true);
